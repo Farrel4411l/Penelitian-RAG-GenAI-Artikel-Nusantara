@@ -1,0 +1,119 @@
+{
+  "reviewer_model": "openrouter/openai/gpt-oss-120b",
+  "mode": "compare",
+  "total_cases": 200,
+  "TP_hallucination_caught": 87,
+  "FN_hallucination_missed": 13,
+  "TN_clean_approved": 77,
+  "FP_clean_falsely_rejected": 23,
+  "accuracy": 0.82,
+  "precision": 0.7909,
+  "recall_sensitivity": 0.87,
+  "specificity": 0.77,
+  "f1_score": 0.8286,
+  "recall_by_category": {
+    "numeric_shift": {
+      "count": 20,
+      "caught": 20,
+      "recall": 1.0
+    },
+    "entity_swap": {
+      "count": 20,
+      "caught": 13,
+      "recall": 0.65
+    },
+    "fabricated_claim": {
+      "count": 20,
+      "caught": 20,
+      "recall": 1.0
+    },
+    "citation_tamper": {
+      "count": 20,
+      "caught": 20,
+      "recall": 1.0
+    },
+    "cultural_overgeneralization": {
+      "count": 20,
+      "caught": 14,
+      "recall": 0.7
+    }
+  },
+  "s3_prose_reviewer": {
+    "total_cases": 200,
+    "TP_hallucination_caught": 87,
+    "FN_hallucination_missed": 13,
+    "TN_clean_approved": 77,
+    "FP_clean_falsely_rejected": 23,
+    "accuracy": 0.82,
+    "precision": 0.7909,
+    "recall_sensitivity": 0.87,
+    "specificity": 0.77,
+    "f1_score": 0.8286,
+    "recall_by_category": {
+      "numeric_shift": {
+        "count": 20,
+        "caught": 20,
+        "recall": 1.0
+      },
+      "entity_swap": {
+        "count": 20,
+        "caught": 13,
+        "recall": 0.65
+      },
+      "fabricated_claim": {
+        "count": 20,
+        "caught": 20,
+        "recall": 1.0
+      },
+      "citation_tamper": {
+        "count": 20,
+        "caught": 20,
+        "recall": 1.0
+      },
+      "cultural_overgeneralization": {
+        "count": 20,
+        "caught": 14,
+        "recall": 0.7
+      }
+    }
+  },
+  "acv_asymmetric_checker": {
+    "total_cases": 200,
+    "TP_hallucination_caught": 85,
+    "FN_hallucination_missed": 15,
+    "TN_clean_approved": 53,
+    "FP_clean_falsely_rejected": 47,
+    "accuracy": 0.69,
+    "precision": 0.6439,
+    "recall_sensitivity": 0.85,
+    "specificity": 0.53,
+    "f1_score": 0.7328,
+    "recall_by_category": {
+      "numeric_shift": {
+        "count": 20,
+        "caught": 20,
+        "recall": 1.0
+      },
+      "entity_swap": {
+        "count": 20,
+        "caught": 18,
+        "recall": 0.9
+      },
+      "fabricated_claim": {
+        "count": 20,
+        "caught": 20,
+        "recall": 1.0
+      },
+      "citation_tamper": {
+        "count": 20,
+        "caught": 10,
+        "recall": 0.5
+      },
+      "cultural_overgeneralization": {
+        "count": 20,
+        "caught": 17,
+        "recall": 0.85
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "k": 10,
+  "use_cross_encoder": true,
+  "summary": {
+    "B1_Dense": {
+      "precision_at_k": 0.5025,
+      "recall_at_k": 0.5667,
+      "mrr": 0.775,
+      "ndcg_at_k": 0.596
+    },
+    "B2_Hybrid_Rerank": {
+      "precision_at_k": 0.91,
+      "recall_at_k": 0.7667,
+      "mrr": 0.9875,
+      "ndcg_at_k": 0.9286
+    }
+  }
+}

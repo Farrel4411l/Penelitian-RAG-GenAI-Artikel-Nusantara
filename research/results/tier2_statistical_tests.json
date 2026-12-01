@@ -1,0 +1,280 @@
+{
+  "total_rows": 560,
+  "in_domain_rows": 420,
+  "arms_present": [
+    "B0",
+    "B1",
+    "B2",
+    "B3",
+    "S2",
+    "S3-Prose",
+    "S3-Surgical"
+  ],
+  "proposed_arm": "S3-Surgical",
+  "arm_summary_with_ci": {
+    "B0": {
+      "n": 80,
+      "faithfulness_final_mean": 0.0,
+      "faithfulness_final_ci95": [
+        0.0,
+        0.0
+      ],
+      "faithfulness_v1_mean": 0.0,
+      "correction_delta_mean": 0.0,
+      "answer_relevance_mean": 0.8069,
+      "answer_relevance_ci95": [
+        0.7338,
+        0.8721
+      ],
+      "car_rate": 0.0,
+      "ooc_refusal_rate": 0.0,
+      "mean_tokens": 1008.8,
+      "mean_latency_s": 4.67
+    },
+    "B1": {
+      "n": 80,
+      "faithfulness_final_mean": 0.8309,
+      "faithfulness_final_ci95": [
+        0.8025,
+        0.8592
+      ],
+      "faithfulness_v1_mean": 0.8309,
+      "correction_delta_mean": 0.0,
+      "answer_relevance_mean": 0.7426,
+      "answer_relevance_ci95": [
+        0.667,
+        0.8139
+      ],
+      "car_rate": 0.8,
+      "ooc_refusal_rate": 1.0,
+      "mean_tokens": 3476.8,
+      "mean_latency_s": 5.68
+    },
+    "B2": {
+      "n": 80,
+      "faithfulness_final_mean": 0.8093,
+      "faithfulness_final_ci95": [
+        0.7867,
+        0.8323
+      ],
+      "faithfulness_v1_mean": 0.8093,
+      "correction_delta_mean": 0.0,
+      "answer_relevance_mean": 0.9045,
+      "answer_relevance_ci95": [
+        0.8791,
+        0.9287
+      ],
+      "car_rate": 0.7,
+      "ooc_refusal_rate": 1.0,
+      "mean_tokens": 3529.2,
+      "mean_latency_s": 6.94
+    },
+    "B3": {
+      "n": 80,
+      "faithfulness_final_mean": 0.8122,
+      "faithfulness_final_ci95": [
+        0.7892,
+        0.8358
+      ],
+      "faithfulness_v1_mean": 0.8181,
+      "correction_delta_mean": -0.0059,
+      "answer_relevance_mean": 0.9024,
+      "answer_relevance_ci95": [
+        0.8787,
+        0.9243
+      ],
+      "car_rate": 0.8,
+      "ooc_refusal_rate": 1.0,
+      "mean_tokens": 14115.0,
+      "mean_latency_s": 13.83
+    },
+    "S2": {
+      "n": 80,
+      "faithfulness_final_mean": 0.8065,
+      "faithfulness_final_ci95": [
+        0.781,
+        0.8312
+      ],
+      "faithfulness_v1_mean": 0.7995,
+      "correction_delta_mean": 0.007,
+      "answer_relevance_mean": 0.8986,
+      "answer_relevance_ci95": [
+        0.8727,
+        0.9231
+      ],
+      "car_rate": 0.7,
+      "ooc_refusal_rate": 1.0,
+      "mean_tokens": 9045.3,
+      "mean_latency_s": 7.38
+    },
+    "S3-Prose": {
+      "n": 80,
+      "faithfulness_final_mean": 0.8232,
+      "faithfulness_final_ci95": [
+        0.8018,
+        0.8445
+      ],
+      "faithfulness_v1_mean": 0.821,
+      "correction_delta_mean": 0.0022,
+      "answer_relevance_mean": 0.9039,
+      "answer_relevance_ci95": [
+        0.8794,
+        0.9264
+      ],
+      "car_rate": 0.6,
+      "ooc_refusal_rate": 1.0,
+      "mean_tokens": 9341.5,
+      "mean_latency_s": 8.48
+    },
+    "S3-Surgical": {
+      "n": 80,
+      "faithfulness_final_mean": 0.8782,
+      "faithfulness_final_ci95": [
+        0.8597,
+        0.8958
+      ],
+      "faithfulness_v1_mean": 0.876,
+      "correction_delta_mean": 0.0022,
+      "answer_relevance_mean": 0.833,
+      "answer_relevance_ci95": [
+        0.7849,
+        0.8756
+      ],
+      "car_rate": 0.6,
+      "ooc_refusal_rate": 0.9,
+      "mean_tokens": 13779.2,
+      "mean_latency_s": 17.23
+    }
+  },
+  "pairwise_comparisons": {
+    "S3-Surgical_vs_B0_faithfulness": {
+      "n": 80,
+      "mean_S3-Surgical": 0.8782,
+      "mean_B0": 0.0,
+      "shapiro_p": 0.00488,
+      "wilcoxon_stat": 0.0,
+      "wilcoxon_p_raw": 0.0,
+      "paired_t_p": 0.0,
+      "cliffs_delta": 1.0,
+      "wilcoxon_p_holm": 0.0
+    },
+    "S3-Surgical_vs_B1_faithfulness": {
+      "n": 80,
+      "mean_S3-Surgical": 0.8782,
+      "mean_B1": 0.8309,
+      "shapiro_p": 0.25872,
+      "wilcoxon_stat": 677.5,
+      "wilcoxon_p_raw": 0.000945,
+      "paired_t_p": 0.000768,
+      "cliffs_delta": 0.2433,
+      "wilcoxon_p_holm": 0.000945
+    },
+    "S3-Surgical_vs_B2_faithfulness": {
+      "n": 80,
+      "mean_S3-Surgical": 0.8782,
+      "mean_B2": 0.8093,
+      "shapiro_p": 0.498685,
+      "wilcoxon_stat": 370.0,
+      "wilcoxon_p_raw": 0.0,
+      "paired_t_p": 0.0,
+      "cliffs_delta": 0.4369,
+      "wilcoxon_p_holm": 1e-06
+    },
+    "S3-Surgical_vs_B3_faithfulness": {
+      "n": 80,
+      "mean_S3-Surgical": 0.8782,
+      "mean_B3": 0.8122,
+      "shapiro_p": 0.325875,
+      "wilcoxon_stat": 385.5,
+      "wilcoxon_p_raw": 0.0,
+      "paired_t_p": 0.0,
+      "cliffs_delta": 0.4155,
+      "wilcoxon_p_holm": 1e-06
+    },
+    "S3-Surgical_vs_S2_faithfulness": {
+      "n": 80,
+      "mean_S3-Surgical": 0.8782,
+      "mean_S2": 0.8065,
+      "shapiro_p": 0.02167,
+      "wilcoxon_stat": 198.0,
+      "wilcoxon_p_raw": 0.0,
+      "paired_t_p": 0.0,
+      "cliffs_delta": 0.4252,
+      "wilcoxon_p_holm": 0.0
+    },
+    "S3-Surgical_vs_S3-Prose_faithfulness": {
+      "n": 80,
+      "mean_S3-Surgical": 0.8782,
+      "mean_S3-Prose": 0.8232,
+      "shapiro_p": 0.139492,
+      "wilcoxon_stat": 396.0,
+      "wilcoxon_p_raw": 0.0,
+      "paired_t_p": 0.0,
+      "cliffs_delta": 0.3962,
+      "wilcoxon_p_holm": 1e-06
+    }
+  },
+  "friedman_faithfulness": {
+    "statistic": 226.9066,
+    "p_value": 0.0,
+    "n_topics": 80
+  },
+  "correction_efficacy_S3-Surgical": {
+    "n": 60,
+    "mean_v1": 0.8581,
+    "mean_final": 0.8595,
+    "mean_delta": 0.0015,
+    "wilcoxon_p": 0.729891
+  },
+  "strata_mean_faithfulness": {
+    "B0": {
+      "counterfactual": 0.0,
+      "head": 0.0,
+      "long_tail": 0.0,
+      "multi_hop": 0.0,
+      "out_of_context": 0.0
+    },
+    "B1": {
+      "counterfactual": 0.7903,
+      "head": 0.8313,
+      "long_tail": 0.7858,
+      "multi_hop": 0.8132,
+      "out_of_context": 1.0
+    },
+    "B2": {
+      "counterfactual": 0.7892,
+      "head": 0.7658,
+      "long_tail": 0.7881,
+      "multi_hop": 0.7966,
+      "out_of_context": 1.0
+    },
+    "B3": {
+      "counterfactual": 0.8141,
+      "head": 0.7839,
+      "long_tail": 0.7883,
+      "multi_hop": 0.7586,
+      "out_of_context": 1.0
+    },
+    "S2": {
+      "counterfactual": 0.7887,
+      "head": 0.7724,
+      "long_tail": 0.7791,
+      "multi_hop": 0.7832,
+      "out_of_context": 1.0
+    },
+    "S3-Prose": {
+      "counterfactual": 0.7852,
+      "head": 0.8004,
+      "long_tail": 0.793,
+      "multi_hop": 0.8135,
+      "out_of_context": 1.0
+    },
+    "S3-Surgical": {
+      "counterfactual": 0.8815,
+      "head": 0.8621,
+      "long_tail": 0.8525,
+      "multi_hop": 0.8684,
+      "out_of_context": 0.987
+    }
+  }
+}

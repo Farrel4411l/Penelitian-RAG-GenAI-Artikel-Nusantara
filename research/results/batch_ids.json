@@ -1,0 +1,6 @@
+{
+  "tier1_gpt6_luna": "batch_6b0c7e08b4e48190a147304d996f326c",
+  "cal60_gpt62_sol": "batch_6b0c7e178cf48190bff66c92765ca607",
+  "tier2_gpt6_luna": "batch_6b0c80918e348190ad6bb15d90970b9b",
+  "crossmodel_gpt6_luna": "batch_6b0c8706de448190999f90480ed97986"
+}

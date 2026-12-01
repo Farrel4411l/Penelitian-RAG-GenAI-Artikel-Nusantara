@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+*$py.class
+*.npz
+research/results/human_eval_key.json
+research/results/*batch_outputs*.jsonl
+research/results/*batch_requests*.jsonl
+research/results/*sync_outputs*.jsonl
+.DS_Store
+Thumbs.db

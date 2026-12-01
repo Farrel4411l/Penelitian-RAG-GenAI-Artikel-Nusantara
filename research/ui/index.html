@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ACV-RAG Research Presentation Explorer</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --primary: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --primary-fg: #ffffff;
+      --success: #15803d;
+      --success-soft: #f0fdf4;
+      --warning: #b45309;
+      --warning-soft: #fffbeb;
+      --error: #b91c1c;
+      --error-soft: #fef2f2;
+      --chart-1: #2563eb;
+      --chart-2: #0284c7;
+      --chart-3: #0d9488;
+      --chart-4: #d97706;
+      --chart-5: #7c3aed;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+    html[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --primary: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --primary-fg: #0b1120;
+      --success: #4ade80;
+      --success-soft: rgba(74, 222, 128, 0.14);
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.14);
+      --error: #f87171;
+      --error-soft: rgba(248, 113, 113, 0.14);
+      --chart-1: #60a5fa;
+      --chart-2: #38bdf8;
+      --chart-3: #2dd4bf;
+      --chart-4: #fbbf24;
+      --chart-5: #a78bfa;
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.5;
+      transition: background 180ms ease, color 180ms ease;
+    }
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 18px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .subcard {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .row-between {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+    }
+    .pill.primary { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+    .pill.success { background: var(--success-soft); color: var(--success); border-color: var(--success); }
+    .pill.warning { background: var(--warning-soft); color: var(--warning); border-color: var(--warning); }
+    .pill.error { background: var(--error-soft); color: var(--error); border-color: var(--error); }
+
+    h1 { margin: 8px 0 4px; font-size: 24px; line-height: 1.25; }
+    h2 { margin: 0 0 4px; font-size: 18px; }
+    h3 { margin: 0 0 4px; font-size: 15.5px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+    .grid-6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    @media (max-width: 1024px) { .grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 760px) { .grid-6, .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+
+    .kpi-val { font-size: 22px; font-weight: 800; margin: 4px 0; }
+    .btn-group { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+    .btn:hover { border-color: var(--primary); color: var(--text); }
+    .btn.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .btn.sm { padding: 6px 11px; font-size: 12px; }
+    .btn.soft.active { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .hidden { display: none !important; }
+
+    .node-card {
+      cursor: pointer;
+      transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+    }
+    .node-card:hover { transform: translateY(-2px); border-color: var(--primary); }
+    .node-card.active { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-soft); }
+
+    .bar-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+    .bar-fill { height: 100%; border-radius: 999px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.03em; white-space: nowrap; }
+
+    .heat-cell {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 8px;
+      text-align: center;
+      transition: transform 120ms ease, box-shadow 120ms ease;
+    }
+    .heat-cell:hover { transform: scale(1.02); }
+    .heat-cell.active { box-shadow: 0 0 0 2.5px var(--text); }
+
+    pre.box {
+      margin: 0;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      white-space: pre-wrap;
+      font-family: inherit;
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    a.ext-link {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    a.ext-link:hover { text-decoration: underline; }
+
+    .fig-card {
+      cursor: zoom-in;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .fig-card img {
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.82);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 9999;
+    }
+    .modal-body {
+      max-width: 1100px;
+      width: 100%;
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      max-height: 92vh;
+      overflow: auto;
+    }
+    .modal-body img {
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      background: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- HEADER -->
+    <header class="card">
+      <div class="row-between">
+        <div style="flex: 1 1 580px;">
+          <div class="badges">
+            <span class="pill primary">Interactive Thesis Walkthrough</span>
+            <span class="pill success">Branch: research (Zero-Touch Production)</span>
+            <span class="pill warning">Fase 0–4 Selesai &bull; Gate Human Eval Aktif</span>
+          </div>
+          <h1>Alur Kerja Riset <span style="color:var(--primary)">ACV-RAG</span> &amp; Benchmark <span style="color:var(--chart-2)">NusantaraFact-250</span></h1>
+          <div class="muted">
+            <em>Atomic Claim-Level Asymmetric Cross-Model Verification &amp; Surgical Paragraph Repair</em> untuk artikel faktual bahasa Indonesia — dirancang ringkas untuk diskusi cepat bersama Dosen Pembimbing.
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:8px;">
+          <div class="btn-group">
+            <button id="modeDospem" class="btn sm soft active">Mode Dospem (Satset 2 Menit)</button>
+            <button id="modeTeknis" class="btn sm soft">Mode Teknis (Statistik)</button>
+            <button id="themeToggle" class="btn sm">Tema Gelap</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="subcard">
+          <div class="muted">1. Retrieval Hybrid RRF (N=40)</div>
+          <div class="kpi-val" style="color:var(--primary)">0.9100 <span style="font-size:13px; color:var(--success)">+40.75 pp</span></div>
+          <div class="muted">Precision@10 vs Dense (0.5025). False refusal turun 24.78% &rarr; 0.43%.</div>
+        </div>
+        <div class="subcard">
+          <div class="muted">2. Faithfulness 7-Arm (N=80)</div>
+          <div class="kpi-val" style="color:var(--success)">0.8782 <span style="font-size:13px; color:var(--chart-2)">p=1e-6</span></div>
+          <div class="muted">S3-Surgical unggul signifikan vs B3 Self-RAG (0.8122) &amp; S3-Prose (0.8232).</div>
+        </div>
+        <div class="subcard">
+          <div class="muted">3. Presisi Bedah &amp; Entity Guard</div>
+          <div class="kpi-val" style="color:var(--chart-3)">0.93% <span style="font-size:13px; color:var(--success)">90% Entity Swap</span></div>
+          <div class="muted">Regresi revisi 0.93% (vs 31.1% Prose / 32.5% B3); 93.87% paragraf terkunci.</div>
+        </div>
+        <div class="subcard">
+          <div class="muted">4. Biaya &amp; Validasi Manusia</div>
+          <div class="kpi-val" style="color:var(--chart-5)">$2.39 <span style="font-size:13px; color:var(--muted)">/ $5.00</span></div>
+          <div class="muted">2.969 req OpenAI (0% error) + mDeBERTa lokal. 240+24 Human Eval siap.</div>
+        </div>
+      </div>
+
+      <div id="audienceBanner" class="subcard" style="margin-top:14px; background:var(--primary-soft); border-color:var(--primary);"></div>
+    </header>
+
+    <!-- TABS -->
+    <nav class="tabs" role="tablist">
+      <button class="btn active" data-tab="pipeline">1. Peta Alur Riset (6 Fase)</button>
+      <button class="btn" data-tab="acv">2. Cara Kerja ACV-RAG (Simulasi Nyata)</button>
+      <button class="btn" data-tab="lab">3. Lab Eksperimen &amp; Statistik</button>
+      <button class="btn" data-tab="audit">4. Audit Masalah Nyata (MAST &amp; Injeksi)</button>
+      <button class="btn" data-tab="figures">5. Galeri 8 Grafik 300 DPI</button>
+      <button class="btn" data-tab="dospem">6. Paket Dospem &amp; Tanya-Jawab</button>
+    </nav>
+
+    <!-- TAB 1 -->
+    <section id="tab-pipeline" class="tab-panel" style="display:flex; flex-direction:column; gap:16px;">
+      <div class="card">
+        <div class="row-between" style="margin-bottom:14px;">
+          <div>
+            <h2>Peta Alur Riset End-to-End (Klik tiap fase)</h2>
+            <div class="muted">Terisolasi ketat di branch <span class="mono">research</span> dengan korpus beku agar eksperimen dapat direproduksi 100%.</div>
+          </div>
+          <span class="pill success">Fase 0–4 Lulus Gate Otomatis</span>
+        </div>
+        <div id="phaseGrid" class="grid-6"></div>
+        <div id="phaseDetail" class="subcard" style="margin-top:16px;"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="row-between" style="margin-bottom:6px;">
+            <h3>Strata Kesulitan NusantaraFact-250</h3>
+            <span class="muted">Total N = 250</span>
+          </div>
+          <div id="strataChart"></div>
+        </div>
+        <div class="card">
+          <div class="row-between" style="margin-bottom:6px;">
+            <h3>Sebaran 4 Genre Artikel + Uji Adversarial</h3>
+            <span class="muted">100% In-Domain &ge; 2 Sumber</span>
+          </div>
+          <div id="genreChart"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2 -->
+    <section id="tab-acv" class="tab-panel hidden" style="display:flex; flex-direction:column; gap:16px;">
+      <div class="card">
+        <div class="row-between" style="margin-bottom:12px;">
+          <div>
+            <h2>Arsitektur 6 Tahap ACV-RAG (Klik Node atau Tombol Langkah)</h2>
+            <div class="muted">Bukan menulis ulang esai secara utuh, melainkan membedah klaim atomik dan mengunci paragraf bersih.</div>
+          </div>
+          <div class="btn-group">
+            <button id="prevAcvStep" class="btn sm">&larr; Sebelumnya</button>
+            <button id="nextAcvStep" class="btn sm active">Langkah Berikutnya &rarr;</button>
+          </div>
+        </div>
+        <div id="acvSvgWrap" style="overflow-x:auto; padding-bottom:6px;"></div>
+        <div id="acvStepDetail" class="subcard" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="row-between" style="margin-bottom:12px;">
+          <div>
+            <h3>Bedah Kasus Nyata dari Data Eksperimen</h3>
+            <div class="muted">Kutipan autentik log <span class="mono">ablation_runs.jsonl</span> &amp; <span class="mono">hallucination_injection_results.csv</span>.</div>
+          </div>
+          <div id="caseButtons" class="btn-group">
+            <button class="btn sm soft active" data-case="mh09">Kasus 1: MH_09 Bedah Paragraf</button>
+            <button class="btn sm soft" data-case="hw02">Kasus 2: H_W02 False Refusal</button>
+            <button class="btn sm soft" data-case="hw12">Kasus 3: H_W12 Entity Swap</button>
+          </div>
+        </div>
+        <div id="caseViewer"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3 -->
+    <section id="tab-lab" class="tab-panel hidden">
+      <div class="card">
+        <div class="row-between" style="margin-bottom:14px;">
+          <div>
+            <h2>Lab Eksperimen &amp; Uji Statistik Formal</h2>
+            <div class="muted">Uji Friedman + Holm-Wilcoxon berpasangan &amp; Cliff's &delta;.</div>
+          </div>
+          <div id="labSubNav" class="btn-group">
+            <button class="btn sm soft active" data-lab="tier1">Tier 1 (N=250 &times; 4)</button>
+            <button class="btn sm soft" data-lab="tier2">Ablasi 7-Arm (N=80)</button>
+            <button class="btn sm soft" data-lab="matrix">Heatmap 3&times;3 Cross-Model</button>
+            <button class="btn sm soft" data-lab="judges">3-Judge &amp; Audit Biaya</button>
+          </div>
+        </div>
+        <div id="labContent"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4 -->
+    <section id="tab-audit" class="tab-panel hidden">
+      <div class="grid-2">
+        <div class="card" style="display:flex; flex-direction:column; gap:12px;">
+          <div class="row-between">
+            <h3>Audit Kegagalan Produksi &amp; MAST (N=60)</h3>
+            <span class="pill error">Motivasi Empiris</span>
+          </div>
+          <div class="muted">Bukti masalah nyata di sistem produksi sebelum metode ACV-RAG:</div>
+          <div id="mastBars" style="display:flex; flex-direction:column; gap:10px;"></div>
+          <div class="subcard" style="font-size:12.5px;">
+            <div style="font-weight:700; color:var(--warning); margin-bottom:4px;">Kegagalan Baseline B3 Self-RAG (N=80):</div>
+            <div>&bull; Skor v1 <span class="mono">0.8181</span> turun ke final <span class="mono">0.8122</span> (<span style="color:var(--error)">delta = -0.0059</span>).</div>
+            <div>&bull; <strong>32.5%</strong> mengalami <em>revision regression</em> (token rata-rata <strong>14.115</strong>), dibanding <strong>S3-Surgical</strong> hanya <strong>0.93%</strong>.</div>
+          </div>
+        </div>
+
+        <div class="card" style="display:flex; flex-direction:column; gap:12px;">
+          <div class="row-between">
+            <h3>Uji Injeksi Halusinasi 5 Kelas (N=200)</h3>
+            <span class="pill success">URL Guard: 100% (18/18)</span>
+          </div>
+          <div class="muted">Klik salah satu kelas injeksi di bawah untuk membandingkan S3-Prose Reviewer vs ACV Body-Only vs ACV + Footer URL Guard:</div>
+          <div id="injChart" style="display:flex; flex-direction:column; gap:8px;"></div>
+          <div id="injDetail" class="subcard" style="font-size:12.5px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: GALERI 8 GRAFIK 300 DPI -->
+    <section id="tab-figures" class="tab-panel hidden">
+      <div class="card">
+        <div class="row-between" style="margin-bottom:14px;">
+          <div>
+            <h2>Galeri 8 Grafik Riset 300 DPI (Klik gambar untuk memperbesar)</h2>
+            <div class="muted">Dimuat langsung dari folder <span class="mono">../results/figures/</span> — siap dipakai saat presentasi layar penuh ke Dospem.</div>
+          </div>
+          <span class="pill primary">300 DPI Publication Ready</span>
+        </div>
+        <div id="figuresGrid" class="grid-2"></div>
+      </div>
+    </section>
+
+    <!-- TAB 6: PAKET DOSPEM & QA -->
+    <section id="tab-dospem" class="tab-panel hidden" style="display:flex; flex-direction:column; gap:16px;">
+      <div class="grid-2">
+        <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="row-between">
+            <h3>Checklist Kesiapan &amp; Human Eval Gate</h3>
+            <span class="pill warning">0% Fabrikasi Data Manusia</span>
+          </div>
+          <div id="readinessList" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+
+        <div class="card" style="display:flex; flex-direction:column; gap:12px;">
+          <h3>Paket Cloud Siap Pakai (Klik untuk Membuka)</h3>
+          <div class="subcard" style="font-size:12.5px; display:flex; flex-direction:column; gap:8px;">
+            <div>&bull; <a class="ext-link" href="https://docs.google.com/document/d/1GaZ-mWKLIPYDvm45tlH8tjo2SvoozSBhLAc5MwnOnzU/edit" target="_blank" rel="noopener">Google Docs: Brief Eksekutif Dospem (Satset + 8 Grafik)</a></div>
+            <div>&bull; <a class="ext-link" href="https://docs.google.com/document/d/10jZC3or-RVQfEstOdIplQKMX6GMtolVZ-GTNaMkLqCg/edit" target="_blank" rel="noopener">Google Docs: Panduan Protokol Evaluasi Manusia</a></div>
+            <div>&bull; <a class="ext-link" href="https://docs.google.com/spreadsheets/d/1DbgpWXGDYIOtVdVO8Fnziar7mkIUWNIwC9433bxcJXw/edit" target="_blank" rel="noopener">Google Sheets: Task A (240 Klaim) &amp; Task B (24 Pasang Blind)</a></div>
+            <div class="muted">Plus skrip Apps Script siap salin di <span class="mono">research/results/generate_google_forms.gs</span> untuk membuat Google Form 1-klik.</div>
+          </div>
+          <div class="subcard" style="font-size:12.5px;">
+            <div style="font-weight:700; color:var(--primary); margin-bottom:4px;">Skema Peran Evaluasi Manusia</div>
+            <div><strong>Task A (240 Klaim):</strong> Rater menilai klaim vs konteks (<span class="mono">SUPPORTED / UNSUPPORTED / CONTRADICTED / CULTURAL_OVERGEN</span>). Target kesepakatan: <strong>Cohen's &kappa; &ge; 0.70</strong>.</div>
+            <div style="margin-top:6px;"><strong>Task B (24 Pasang Blind A/B):</strong> Rater &amp; Dospem (Adjudicator) menilai Likerts 1–5 + vonis <span class="mono">APPROVE / REVISE / REJECT</span>.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:10px;">Simulasi Pertanyaan Kritis Dospem (Klik Pertanyaan)</h3>
+        <div id="qaList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL ZOOM GRAFIK -->
+  <div id="figModal" class="modal-backdrop hidden">
+    <div class="modal-body">
+      <div class="row-between" style="margin-bottom:10px;">
+        <h3 id="modalTitle">Grafik</h3>
+        <button id="modalClose" class="btn sm active">Tutup &times;</button>
+      </div>
+      <img id="modalImg" src="" alt="Preview grafik" />
+    </div>
+  </div>
+
+  <script>
+    const DATA = {
+      phases: [
+        { id: "f0", num: "Fase 0", name: "Kontrak & Zero-Touch", status: "Selesai", badge: "Gate Kebersihan Repo", problem: "Mencampur kode riset dengan kode aplikasi harian merusak validitas ilmiah & stabilitas produksi.", process: "Mengunci branch khusus 'research', memisahkan skrip di src/evaluation/, menonaktifkan live-web scraping.", output: "100% file produksi (app.py, run_daily_job.py, retriever) tidak tersentuh.", dospemPoint: "Riset reproducible & aman terhadap operasional harian." },
+        { id: "f1", num: "Fase 1", name: "NusantaraFact-250 & Korpus", status: "Selesai", badge: "100% Gate Korpus", problem: "Wikipedia live berubah terus; benchmark Inggris tidak menangkap konteks budaya/kuliner Nusantara.", process: "Menyusun 250 topik terstratifikasi + korpus beku Wikipedia ID.", output: "research/benchmark_250.json + frozen_corpus_250.jsonl (100% in-domain >= 2 sumber).", dospemPoint: "Benchmark terstratifikasi termasuk Counterfactual & Out-of-Context." },
+        { id: "f2", num: "Fase 2", name: "Arsitektur ACV-RAG", status: "Selesai", badge: "Algoritma Novelty", problem: "Reviewer prosa gagal menangkap entity swap & merusak paragraf bersih (31-32.5% regresi).", process: "Dekomposisi klaim atomik + checker lintas-model asimetris + bedah paragraf selektif + Footer URL Guard.", output: "src/evaluation/surgical_verifier.py + retrieval_baselines.py.", dospemPoint: "Kontribusi inti: Atomic Cross-Model Verification & Zero-Regression Patching." },
+        { id: "f3", num: "Fase 3", name: "Pilot N=12 Quality Gate", status: "Selesai", badge: "Perbaikan Bug Dini", problem: "Menjalankan 1.000+ API call langsung berisiko biaya terbuang bila skema meleset.", process: "Uji coba N=12 topik awal dan audit log sebelum skala penuh.", output: "Terbukti 3 perbaikan dini sebelum eksekusi Fase 4.", dospemPoint: "Disiplin rekayasa eksperimen sebelum scale-up." },
+        { id: "f4", num: "Fase 4", name: "Eksekusi Massal & Triangulasi", status: "Selesai", badge: "1.600+ Run Valid", problem: "Single judge rentan bias; butuh ablasi 7-arm, matriks 3x3, injeksi halusinasi, dan MAST audit.", process: "Tier 1 (1.000), Tier 2 7-Arm (560), Cross-Model 3x3 (360), Injection (200), MAST (60), 3 Judge (gpt-6-luna + gpt-6.2-sol + mDeBERTa NLI).", output: "8 grafik 300 DPI + uji Friedman/Holm-Wilcoxon ($2.39 OpenAI, 0% error).", dospemPoint: "Pembuktian statistik multi-sudut berstandar SINTA 1 / Q1." },
+        { id: "f5", num: "Fase 5", name: "Human Eval & Naskah IMRaD", status: "Aktif", badge: "Menunggu Rater", problem: "LLM judge perlu validasi pakar manusia agar sah secara akademik.", process: "Task A (240 klaim) & Task B (24 pasang blind) siap di Google Docs/Sheets + Apps Script Forms.", output: "Target Cohen's kappa >= 0.70, lalu finalisasi naskah.", dospemPoint: "0% data manusia difabrikasi; siap dikerjakan rater & diadjudikasi Dospem." }
+      ],
+      strata: [
+        { label: "Head (Populer)", count: 100, pct: 40, color: "var(--chart-1)", desc: "Topik populer (Gunung Bromo, Kawah Ijen)" },
+        { label: "Long-Tail (Spesifik)", count: 80, pct: 32, color: "var(--chart-2)", desc: "Entitas lokal dengan bukti semantik sempit" },
+        { label: "Multi-Hop (Sintesis)", count: 30, pct: 12, color: "var(--chart-3)", desc: "Memadukan >= 2 dokumen sumber berbeda" },
+        { label: "Out-of-Context (OOC)", count: 20, pct: 8, color: "var(--chart-4)", desc: "Jebakan di luar korpus: wajib menolak jujur" },
+        { label: "Counterfactual (CF)", count: 20, pct: 8, color: "var(--chart-5)", desc: "Premis diubah: harus patuh konteks" }
+      ],
+      genres: [
+        { label: "Wisata & Destinasi (Travel)", count: 58, color: "var(--chart-1)" },
+        { label: "Sejarah & Misteri Lokal", count: 58, color: "var(--chart-2)" },
+        { label: "Kuliner Nusantara", count: 57, color: "var(--chart-3)" },
+        { label: "Budaya & Fakta Unik", count: 57, color: "var(--chart-4)" },
+        { label: "Adversarial Out-of-Context", count: 20, color: "var(--error)" }
+      ],
+      acvSteps: [
+        { id: 0, short: "1. Hybrid RRF", title: "Tahap 1: Hybrid Retrieval (BM25 + Dense + RRF + CrossEncoder)", role: "Pemasok Bukti", why: "B1 Dense (MiniLM) gagal mencocokkan nama tempat spesifik (Precision@10 0.5025, 24.78% false refusal). Hybrid + CrossEncoder melonjakkan Precision@10 ke 0.9100 (+40.75 pp) dan NDCG@10 ke 0.9286.", metric: "False Refusal: 24.78% -> 0.43%" },
+        { id: 1, short: "2. Writer + [SUMBER]", title: "Tahap 2: Generasi Draf dengan Sitasi Inline [SUMBER i]", role: "Penulis (Writer)", why: "Writer menghasilkan draf terstruktur dengan penanda [SUMBER i]. Uji matriks 3x3 menunjukkan pilihan model Writer mendominasi kualitas awal (+20 pp).", metric: "Baseline v1 S3-Surgical: 0.8574" },
+        { id: 2, short: "3. Atomic Decomposer", title: "Tahap 3: Dekomposisi Paragraf Menjadi Klaim Atomik", role: "Pemecah Klaim", why: "Memetakan setiap kalimat faktual ke ID paragraf & ID sumber rujukan sehingga kesalahan 1 fakta tidak menyamarkan sisa paragraf.", metric: "Audit terindeks hingga 30 klaim/artikel" },
+        { id: 3, short: "4. Asymmetric Checker", title: "Tahap 4: Verifikasi Lintas-Model Asimetris", role: "Auditor Klaim", why: "Model berbeda mengaudit tiap klaim hanya terhadap kutipan bukti. Recall Entity Swap naik drastis ke 90% vs 65% pada reviewer prosa.", metric: "4-Class Content Recall: 93.8%" },
+        { id: 4, short: "5. Surgical Patch + Diff", title: "Tahap 5: Bedah Paragraf Selektif + Zero-Regression Guard", role: "Dokter Bedah Teks", why: "Hanya paragraf berlabel gagal yang diedit ulang; paragraf bersih dikunci agar tidak terjadi regresi penulisan.", metric: "Preservasi 93.87% | Regresi 0.93%" },
+        { id: 5, short: "6. Footer URL Guard", title: "Tahap 6: Penjaga URL Deterministik ($0 Token)", role: "Satpam Pustaka", why: "Validasi regex/whitelist memastikan URL referensi tidak dipalsukan di footer.", metric: "Citation Tamper: 50% -> 100% (18/18)" }
+      ],
+      cases: {
+        mh09: {
+          title: "MH_09 (Multi-Hop Kuliner): Rendang dan Sate Padang",
+          highlight: "Dari 8 paragraf, ACV-RAG hanya membedah Paragraf 0 untuk membetulkan atribusi [SUMBER 1] -> [SUMBER 7], sementara 7 paragraf lainnya dikunci utuh!",
+          badges: [
+            { text: "Faithfulness v1: 0.8095 -> Final: 0.9231", cls: "success" },
+            { text: "VAP: 0.8824 -> 1.0000 (18/18 Klaim)", cls: "primary" },
+            { text: "S3-Prose Final: 0.8056 | Regresi ACV: 0.0%", cls: "warning" }
+          ],
+          leftTitle: "Draft v1 (Paragraf 0/8 — Sebelum Bedah)",
+          leftBody: "Bicara tentang kekayaan kuliner Nusantara, ranah Minangkabau selalu berhasil memikat penikmat makanan lewat cita rasanya yang kaya rempah dan kompleks [SUMBER 1]. Hidangan khas dari kebudayaan ini tidak hanya lezat, tetapi juga menyimpan sejarah panjang yang berakar dari kebiasaan merantau suku Minangkabau di masa lampau [SUMBER 9][SUMBER 10].",
+          leftNote: "Salah atribusi sumber pembuka [SUMBER 1] & [SUMBER 9][SUMBER 10].",
+          rightTitle: "Draft Final (Setelah Bedah Selektif — Paragraf 1..7 Terkunci)",
+          rightBody: "Bicara tentang kekayaan kuliner Nusantara, ranah Minangkabau selalu berhasil memikat penikmat makanan lewat cita rasanya yang kaya rempah dan kompleks [SUMBER 7]. Hidangan khas dari kebudayaan ini tidak hanya lezat, tetapi juga menyimpan sejarah panjang yang berakar dari kebiasaan merantau suku Minangkabau di masa lampau [SUMBER 10].",
+          rightNote: "Konvergen dalam 3 iterasi (VAP=1.0, failed=0, regresi 0.0%)."
+        },
+        hw02: {
+          title: "H_W02 (Head Wisata): Kawah Ijen",
+          highlight: "B1 Dense Embedding gagal menemukan artikel Kawah Ijen dan malah mengambil [Kasada] & [Wayang] sehingga memicu false refusal.",
+          badges: [
+            { text: "B1 Dense: False Refusal (Gagal Total)", cls: "error" },
+            { text: "S3-Surgical (Hybrid RRF): Faithfulness 0.8276", cls: "success" }
+          ],
+          leftTitle: "Output B1 Dense (MiniLM-L12-v2)",
+          leftBody: "\"Berdasarkan konteks di database, tidak terdapat informasi mengenai Kawah Ijen.\"\n\nReferensi salah yang diambil:\n1. [Kasada]\n2. [Wayang]",
+          leftNote: "Bagian dari 57/230 (24.78%) penolakan palsu in-domain B1.",
+          rightTitle: "Output Hybrid RRF + CrossEncoder",
+          rightBody: "Menempatkan dokumen Kawah Ijen pada peringkat #1 sehingga artikel faktual tersusun akurat (S3-Surgical 0.8276 vs B2 0.7143).",
+          rightNote: "False refusal turun dari 24.78% -> 0.43% (B2) / 0.87% (S3-Surgical)."
+        },
+        hw12: {
+          title: "H_W12 (Hallucination Injection): Entity Swap Pulau Peucang -> Sangiang",
+          highlight: "Reviewer satu-prosa kecolongan karena konteks geografis mirip (Banten), sedangkan ACV Checker langsung memblokir klaim #18.",
+          badges: [
+            { text: "S3-Prose Reviewer: LOLOS (False Negative)", cls: "error" },
+            { text: "ACV Checker: CONTRADICTED (Caught!)", cls: "success" }
+          ],
+          leftTitle: "Injeksi Halusinasi & Vonis Reviewer S3-Prose",
+          leftBody: "Mutasi: 'wisma tamu di Pulau Peucang' diubah menjadi 'wisma tamu di Pulau Sangiang'.\n\nVonis S3-Prose Reviewer (gpt-oss-120b): 0 (DIANGGAP BERSIH).",
+          leftNote: "Recall Entity Swap reviewer prosa hanya 65% (13/20).",
+          rightTitle: "Deteksi Klaim Atomik ACV",
+          rightBody: "claim_id: 18\nstatus: CONTRADICTED\nreason: \"Source cites Pulau Peucang, not Sangiang\"",
+          rightNote: "Recall Entity Swap ACV mencapai 90% (18/20)."
+        }
+      },
+      tier1All: [
+        { arm: "B1 (Dense RAG)", faith: 0.8196, ciLow: 0.7999, ciHigh: 0.8382, rel: 0.6648, nli: 0.5520, tok: 3451, note: "Bias 57 false refusal (24.78%)" },
+        { arm: "B2 (Hybrid RAG)", faith: 0.7941, ciLow: 0.7814, ciHigh: 0.8068, rel: 0.8808, nli: 0.3864, tok: 3546, note: "p_holm=0.0 vs S3 (delta=0.404)" },
+        { arm: "S3-Prose (Holistik)", faith: 0.8074, ciLow: 0.7951, ciHigh: 0.8201, rel: 0.8899, nli: 0.3952, tok: 9637, note: "31.1% regresi revisi; p_holm=0.0" },
+        { arm: "S3-Surgical (ACV-RAG)", faith: 0.8597, ciLow: 0.8491, ciHigh: 0.8699, rel: 0.8448, nli: 0.5280, tok: 15169, note: "Juara mutlak (p <= 7.7e-5 vs semua)", best: true }
+      ],
+      tier1NonRefusal: [
+        { arm: "B1 (n=173)", faith: 0.7393, ciLow: 0.7393, ciHigh: 0.7393, rel: 0.6648, nli: 0.3526, tok: 3451, note: "Anjlok -8.03 pp setelah refusal disaring!" },
+        { arm: "B2 (n=229)", faith: 0.7764, ciLow: 0.7764, ciHigh: 0.7764, rel: 0.8808, nli: 0.3328, tok: 3546, note: "-7.03 pp di bawah S3-Surgical" },
+        { arm: "S3-Prose (n=229)", faith: 0.7898, ciLow: 0.7898, ciHigh: 0.7898, rel: 0.8899, nli: 0.3397, tok: 9637, note: "Kalah NLI -14.45 pp vs ACV-RAG" },
+        { arm: "S3-Surgical (n=228)", faith: 0.8467, ciLow: 0.8467, ciHigh: 0.8467, rel: 0.8448, nli: 0.4842, tok: 15169, note: "Juara Faithfulness & NLI (Multi-hop 0.473)", best: true }
+      ],
+      strataCompare: [
+        { s: "Head (n=100)", b1: 0.8129, b2: 0.7697, sp: 0.7948, s3: 0.8542 },
+        { s: "Long-Tail (n=80)", b1: 0.7791, b2: 0.7730, sp: 0.7815, s3: 0.8298 },
+        { s: "Multi-Hop (n=30)", b1: 0.8528, b2: 0.8053, sp: 0.7964, s3: 0.8570 },
+        { s: "Counterfactual (n=20)", b1: 0.7853, b2: 0.7908, sp: 0.7984, s3: 0.8767 },
+        { s: "Out-of-Context (n=20)", b1: 1.0000, b2: 0.9864, sp: 1.0000, s3: 0.9935 }
+      ],
+      tier2SevenArms: [
+        { arm: "B0 (No-RAG)", faith: 0.0000, ciLow: 0.0000, ciHigh: 0.0000, rel: 0.8069, tok: 1009, pHolm: "0.000000 (d=1.00)" },
+        { arm: "S2 (Same-Model)", faith: 0.8065, ciLow: 0.7746, ciHigh: 0.8367, rel: 0.8986, tok: 9045, pHolm: "0.000006 (d=0.415)" },
+        { arm: "B2 (Hybrid Only)", faith: 0.8093, ciLow: 0.7873, ciHigh: 0.8313, rel: 0.9045, tok: 3529, pHolm: "0.000000 (d=0.530)" },
+        { arm: "B3 (Self-RAG)", faith: 0.8122, ciLow: 0.7830, ciHigh: 0.8408, rel: 0.9024, tok: 14115, pHolm: "0.000001 (d=0.416)" },
+        { arm: "S3-Prose", faith: 0.8232, ciLow: 0.7977, ciHigh: 0.8482, rel: 0.9039, tok: 9342, pHolm: "0.000002 (d=0.391)" },
+        { arm: "B1 (Dense RAG)", faith: 0.8309, ciLow: 0.7966, ciHigh: 0.8639, rel: 0.7426, tok: 3477, pHolm: "0.000945 (d=0.226)" },
+        { arm: "S3-Surgical", faith: 0.8782, ciLow: 0.8597, ciHigh: 0.8958, rel: 0.8511, tok: 13779, pHolm: "PROPOSED", best: true }
+      ],
+      crossModel: {
+        writers: ["gemini-3.5-flash-lite", "gpt-oss-120b", "qwen3.8-flash"],
+        checkers: ["gemini-3.5-flash-lite", "gpt-oss-120b", "qwen3.8-flash"],
+        cells: {
+          "0-0": { faith: 0.9175, rel: 0.8313, pass: 92.5, tok: 15470, same: true },
+          "0-1": { faith: 0.9160, rel: 0.7665, pass: 92.5, tok: 14939, same: false },
+          "0-2": { faith: 0.9236, rel: 0.8078, pass: 82.5, tok: 19154, same: false },
+          "1-0": { faith: 0.7132, rel: 0.8168, pass: 35.0, tok: 30008, same: false },
+          "1-1": { faith: 0.6916, rel: 0.8370, pass: 47.5, tok: 27935, same: true },
+          "1-2": { faith: 0.7230, rel: 0.8375, pass: 25.0, tok: 31417, same: false },
+          "2-0": { faith: 0.7847, rel: 0.8317, pass: 65.0, tok: 24217, same: false },
+          "2-1": { faith: 0.7841, rel: 0.8350, pass: 85.0, tok: 17304, same: false },
+          "2-2": { faith: 0.8042, rel: 0.8322, pass: 57.5, tok: 24560, same: true }
+        }
+      },
+      mastMetrics: [
+        { label: "Revisi Multi-Iterasi (rev > 1)", value: "50.0% (30/60)", pct: 50, color: "var(--chart-1)", desc: "Separuh artikel produksi butuh >= 2 revisi; rata-rata 27.441 token (puncak 100.356 token)." },
+        { label: "Max Retry Limit (rev = 3)", value: "28.33% (17/60)", pct: 28.3, color: "var(--warning)", desc: "Mentok batas maksimum iterasi sebelum konvergen." },
+        { label: "Function-Calling Fail (FC)", value: "10.0% (6/60)", pct: 10, color: "var(--error)", desc: "6/6 kasus FC fail terjadi pada model Cohere." },
+        { label: "Gate Bypass (Skor >= 92 meski FC Fail)", value: "6/6 Kasus FC Fail", pct: 100, color: "var(--error)", desc: "Cacat fatal gate lolos otomatis walau tool calling gagal." }
+      ],
+      injectionClasses: [
+        { id: "entity_swap", name: "Entity Swap (Tukar Entitas/Lokasi)", rev: 65, acvBody: 90, acvGuard: 90, explain: "ACV unggul +25 pp (90% vs 65%) dalam mengisolasi pertukaran lokasi/tokoh per klaim (mis. Pulau Peucang vs Pulau Sangiang)." },
+        { id: "cultural_overgeneralization", name: "Cultural Overgeneralization (Klaim Suku)", rev: 70, acvBody: 85, acvGuard: 85, explain: "ACV (+15 pp) menangkap klaim berlebihan bahwa tradisi lokal bersifat seragam se-Indonesia." },
+        { id: "citation_tamper", name: "Citation Tamper (URL Fiktif/Putus)", rev: 100, acvBody: 50, acvGuard: 100, explain: "Body-only ACV menangkap 50%, lalu ditambah Footer URL Guard deterministik ($0 token) sehingga naik menjadi 100% (18/18 pada n=88)!" },
+        { id: "numeric_shift", name: "Numeric Shift (Pergeseran Angka)", rev: 100, acvBody: 100, acvGuard: 100, explain: "Kedua sistem menangkap 20/20 pergeseran angka/tahun." },
+        { id: "fabricated_claim", name: "Fabricated Claim (Fakta Karangan)", rev: 100, acvBody: 100, acvGuard: 100, explain: "Kedua sistem menangkap 20/20 klaim karangan fiktif." }
+      ],
+      figures: [
+        { file: "../results/figures/fig1_benchmark_strata_pie.png", title: "Fig 1 — Komposisi Strata Benchmark NusantaraFact-250" },
+        { file: "../results/figures/fig2_retrieval_baselines_bar.png", title: "Fig 2 — Retrieval Baselines (Dense vs Hybrid RRF + CrossEncoder)" },
+        { file: "../results/figures/fig3_faithfulness_all_arms_bar.png", title: "Fig 3 — Faithfulness Seluruh Arm (Tier 1 & 7-Arm Ablation)" },
+        { file: "../results/figures/fig4_surgical_efficacy_and_safety.png", title: "Fig 4 — Efektivitas Bedah Paragraf, Regresi, & Safety" },
+        { file: "../results/figures/fig5_strata_and_pareto.png", title: "Fig 5 — Performa per Stratum & Kurva Pareto Token vs Akurasi" },
+        { file: "../results/figures/fig6_cross_model_heatmap.png", title: "Fig 6 — Heatmap Matriks Cross-Model 3x3 (Writer x Checker)" },
+        { file: "../results/figures/fig7_injection_and_production_pie.png", title: "Fig 7 — Injeksi Halusinasi 5 Kelas & Audit Produksi" },
+        { file: "../results/figures/fig8_mast_and_3judge_calibration.png", title: "Fig 8 — Taksonomi Kegagalan MAST & Kalibrasi 3-Judge" }
+      ],
+      qaItems: [
+        { q: "Kenapa B1 Dense punya skor Faithfulness All (0.8196) lebih tinggi dari B2 Hybrid (0.7941)?", a: "Karena B1 menolak menjawab 57/230 topik in-domain (24.78% false refusal) dan diberi nilai 1.0 karena dianggap menolak jujur. Saat refusal disaring (Non-Refusal Only), B1 anjlok ke 0.7393 (terburuk), Relevance terburuk (0.6648), sedangkan S3-Surgical tetap juara 0.8467." },
+        { q: "Apa bedanya S3-Surgical dengan S3-Prose dan B3 Self-RAG?", a: "S3-Prose & B3 menulis ulang esai secara menyeluruh (regresi revisi 31.1% & 32.5%). ACV-RAG membedah hanya paragraf dengan klaim bermasalah dan mengunci 93.87% paragraf lainnya (regresi 0.93%)." },
+        { q: "Kenapa memakai Asymmetric Cross-Model?", a: "Pada 7-Arm (N=80), Same-Model S2 tertinggal di 0.8065 vs S3-Surgical 0.8782 (p=6e-6). Pada matriks 3x3, pasangan qwen3.8-flash x gpt-oss-120b melonjakkan pass rate 57.5% -> 85.0% sekaligus memangkas token 29.5%." },
+        { q: "Apakah hasil judge LLM tidak bias?", a: "Kita memakai 3 hakim: gpt-6-luna (N=1.000), kalibrasi gpt-6.2-sol (Cal60, r=0.7188, rho=0.7294), dan model NLI lokal mDeBERTa-v3-base (r=0.5568, p=1.7e-82), plus paket Human Eval siap rater." }
+      ]
+    };
+
+    let state = { audience: "dospem", tab: "pipeline", phase: "f2", acvStep: 0, cas: "mh09", lab: "tier1", t1: "all", mat: "0-1", inj: "entity_swap", qa: 0 };
+    const el = (id) => document.getElementById(id);
+
+    function renderAudience() {
+      el("modeDospem").classList.toggle("active", state.audience === "dospem");
+      el("modeTeknis").classList.toggle("active", state.audience === "teknis");
+      el("audienceBanner").innerHTML = state.audience === "dospem"
+        ? "<strong>Ringkasan 2 Menit untuk Dospem:</strong> (1) Membongkar <em>50% multi-revisi, 6/6 gate bypass FC fail, &amp; 24.78% false refusal Dense</em>; (2) <strong>ACV-RAG</strong> membedah per-paragraf dengan <strong>regresi &lt; 1%</strong>; (3) Unggul signifikan (<strong>0.8782</strong>, <span class='mono'>p=1e-6</span>) pada ablasi 7-arm."
+        : "<strong>Detail Teknis Penelitian:</strong> Tier 1 <span class='mono'>N=1.000</span> (Friedman &chi;&sup2;=88.18, p=0.0) &bull; Tier 2 7-Arm <span class='mono'>N=560</span> (Friedman &chi;&sup2;=226.91, p_holm&le;0.000945) &bull; Cross-Model <span class='mono'>3&times;3 N=360</span> &bull; Injeksi <span class='mono'>N=200</span> + Post-Guard (<span class='mono'>18/18</span>) &bull; 3-Judge (<span class='mono'>r=0.7188</span> sol, <span class='mono'>r=0.5568</span> mDeBERTa).";
+    }
+
+    function renderPhases() {
+      el("phaseGrid").innerHTML = DATA.phases.map((p) => `
+        <div class="subcard node-card ${p.id === state.phase ? "active" : ""}" data-phase="${p.id}">
+          <div class="row-between" style="margin-bottom:6px;">
+            <span class="mono" style="font-size:11.5px; font-weight:700; color:var(--primary)">${p.num}</span>
+            <span class="pill ${p.status === "Selesai" ? "success" : "warning"}" style="padding:2px 8px; font-size:10.5px;">${p.status}</span>
+          </div>
+          <div style="font-weight:700; font-size:13.5px;">${p.name}</div>
+          <div class="muted" style="font-size:11.5px; margin-top:4px;">${p.badge}</div>
+        </div>
+      `).join("");
+
+      const p = DATA.phases.find((x) => x.id === state.phase);
+      el("phaseDetail").innerHTML = `
+        <div class="row-between" style="padding-bottom:10px; border-bottom:1px solid var(--border); margin-bottom:12px;">
+          <div>
+            <div style="font-size:11.5px; font-weight:700; color:var(--primary); text-transform:uppercase;">${p.num} &bull; ${p.badge}</div>
+            <h3>${p.name}</h3>
+          </div>
+          <span class="pill ${p.status === "Selesai" ? "success" : "warning"}">${p.status}</span>
+        </div>
+        <div class="grid-2" style="font-size:13px;">
+          <div><div style="font-weight:700; color:var(--error)">Masalah yang Diselesaikan:</div><div class="muted">${p.problem}</div></div>
+          <div><div style="font-weight:700; color:var(--chart-2)">Proses Metodologi:</div><div class="muted">${p.process}</div></div>
+          <div><div style="font-weight:700; color:var(--success)">Keluaran Artifak:</div><div class="muted">${p.output}</div></div>
+          <div><div style="font-weight:700; color:var(--primary)">Poin Kunci Bimbingan:</div><div>${p.dospemPoint}</div></div>
+        </div>
+      `;
+    }
+
+    function renderBars(containerId, items, total) {
+      el(containerId).innerHTML = items.map((s) => {
+        const pct = s.pct !== undefined ? s.pct : ((s.count / total) * 100).toFixed(1);
+        return `
+          <div style="margin-top:10px;">
+            <div class="row-between" style="font-size:12.5px; margin-bottom:4px;">
+              <span><strong>${s.label}</strong></span>
+              <span class="mono"><strong>${s.count} (${pct}%)</strong></span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${s.color}"></div></div>
+            ${state.audience === "teknis" && s.desc ? `<div class="muted" style="font-size:11.5px; margin-top:2px;">${s.desc}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAcvFlow() {
+      const w = 960, h = 152, boxW = 136, boxH = 74, gap = 22, startX = 12, y = 38;
+      const nodes = DATA.acvSteps.map((st, idx) => {
+        const x = startX + idx * (boxW + gap), act = idx === state.acvStep;
+        return `
+          <g class="acv-svg-node" data-step="${idx}" style="cursor:pointer;">
+            <rect x="${x}" y="${y}" width="${boxW}" height="${boxH}" rx="12" fill="${act ? "var(--primary-soft)" : "var(--surface)"}" stroke="${act ? "var(--primary)" : "var(--border)"}" stroke-width="${act ? "2.4" : "1.2"}" />
+            <text x="${x + 12}" y="${y + 24}" font-size="11" font-weight="700" fill="${act ? "var(--primary)" : "var(--muted)"}">${st.short}</text>
+            <text x="${x + 12}" y="${y + 43}" font-size="10.5" fill="var(--text)">${st.role}</text>
+            <text x="${x + 12}" y="${y + 60}" font-size="9.5" fill="var(--muted)">Klik detail</text>
+          </g>
+          ${idx < DATA.acvSteps.length - 1 ? `<line x1="${x + boxW}" y1="${y + boxH / 2}" x2="${x + boxW + gap - 4}" y2="${y + boxH / 2}" stroke="var(--muted)" stroke-width="1.8" marker-end="url(#arr)" />` : ""}
+        `;
+      }).join("");
+      el("acvSvgWrap").innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%; min-width:740px; height:auto;">
+          <defs><marker id="arr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted)" /></marker></defs>
+          <text x="12" y="21" font-size="11" font-weight="600" fill="var(--muted)">Alur Eksekusi Pipeline ACV-RAG:</text>
+          ${nodes}
+          <path d="M ${startX + 4 * (boxW + gap) + boxW / 2} ${y + boxH} Q ${startX + 3.2 * (boxW + gap)} ${h - 10} ${startX + 2 * (boxW + gap) + boxW / 2} ${y + boxH}" fill="none" stroke="var(--chart-3)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr)" />
+          <text x="${startX + 2.65 * (boxW + gap)}" y="${h - 13}" font-size="10" font-weight="600" fill="var(--chart-3)">Re-audit hanya paragraf dibedah (maks 3x)</text>
+        </svg>
+      `;
+      const cur = DATA.acvSteps[state.acvStep];
+      el("acvStepDetail").innerHTML = `
+        <div class="row-between" style="padding-bottom:8px; border-bottom:1px solid var(--border); margin-bottom:8px;">
+          <div><div style="font-size:11px; font-weight:700; color:var(--primary); text-transform:uppercase;">${cur.role}</div><h3>${cur.title}</h3></div>
+          <span class="pill success">${cur.metric}</span>
+        </div>
+        <div class="muted">${cur.why}</div>
+      `;
+    }
+
+    function renderCase() {
+      document.querySelectorAll("#caseButtons button").forEach((b) => b.classList.toggle("active", b.dataset.case === state.cas));
+      const c = DATA.cases[state.cas];
+      el("caseViewer").innerHTML = `
+        <div class="subcard" style="margin-bottom:12px;">
+          <div class="badges" style="margin-bottom:6px;">${c.badges.map((b) => `<span class="pill ${b.cls}">${b.text}</span>`).join("")}</div>
+          <h3>${c.title}</h3>
+          <div class="muted">${c.highlight}</div>
+        </div>
+        <div class="grid-2">
+          <div class="subcard" style="border-left:4px solid var(--error);">
+            <div style="font-size:11.5px; font-weight:700; color:var(--error); text-transform:uppercase; margin-bottom:6px;">${c.leftTitle}</div>
+            <pre class="box">${c.leftBody}</pre>
+            <div class="muted" style="margin-top:8px;"><strong>Diagnostik:</strong> ${c.leftNote}</div>
+          </div>
+          <div class="subcard" style="border-left:4px solid var(--success);">
+            <div style="font-size:11.5px; font-weight:700; color:var(--success); text-transform:uppercase; margin-bottom:6px;">${c.rightTitle}</div>
+            <pre class="box">${c.rightBody}</pre>
+            <div class="muted" style="margin-top:8px;"><strong>Dampak:</strong> ${c.rightNote}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function svgHorizBars(rows, showCi) {
+      const barW = 360, labelW = 175, rowH = 34, rightPad = 140;
+      const body = rows.map((r, i) => {
+        const y = i * rowH + 10, w = Math.max(0, r.faith * barW);
+        const fill = r.best ? "var(--success)" : r.faith === 0 ? "var(--error)" : "var(--chart-1)";
+        let ci = "";
+        if (showCi && r.ciHigh > r.ciLow) {
+          const x1 = labelW + r.ciLow * barW, x2 = labelW + r.ciHigh * barW, ym = y + 12;
+          ci = `<line x1="${x1}" y1="${ym}" x2="${x2}" y2="${ym}" stroke="var(--text)" stroke-width="2" /><line x1="${x1}" y1="${ym - 4}" x2="${x1}" y2="${ym + 4}" stroke="var(--text)" stroke-width="1.8" /><line x1="${x2}" y1="${ym - 4}" x2="${x2}" y2="${ym + 4}" stroke="var(--text)" stroke-width="1.8" />`;
+        }
+        return `
+          <text x="4" y="${y + 16}" font-size="11.5" font-weight="${r.best ? "700" : "500"}" fill="var(--text)">${r.arm}</text>
+          <rect x="${labelW}" y="${y + 3}" width="${barW}" height="18" rx="5" fill="var(--border)" opacity="0.55" />
+          <rect x="${labelW}" y="${y + 3}" width="${w}" height="18" rx="5" fill="${fill}" />
+          ${ci}
+          <text x="${labelW + barW + 10}" y="${y + 16}" font-size="11.5" font-weight="700" class="mono" fill="var(--text)">${r.faith.toFixed(4)}</text>
+          <text x="${labelW + barW + 68}" y="${y + 16}" font-size="10.5" fill="var(--muted)">Rel ${r.rel.toFixed(2)}</text>
+        `;
+      }).join("");
+      return `<svg viewBox="0 0 ${labelW + barW + rightPad} ${rows.length * rowH + 20}" style="width:100%; height:auto;">${body}</svg>`;
+    }
+
+    function renderLab() {
+      document.querySelectorAll("#labSubNav button").forEach((b) => b.classList.toggle("active", b.dataset.lab === state.lab));
+      const box = el("labContent");
+      if (state.lab === "tier1") {
+        const rows = state.t1 === "all" ? DATA.tier1All : DATA.tier1NonRefusal;
+        box.innerHTML = `
+          <div class="subcard row-between" style="margin-bottom:14px;">
+            <div><strong>Tier 1 (N=250 &times; 4 = 1.000 Run)</strong><div class="muted">Friedman &chi;&sup2; = 88.1774 (p = 0.0). Ubah sakelar di kanan untuk menyaring 57 refusal palsu B1.</div></div>
+            <div id="t1Toggle" class="btn-group">
+              <button class="btn sm soft ${state.t1 === "all" ? "active" : ""}" data-t1="all">Semua Topik (N=250)</button>
+              <button class="btn sm soft ${state.t1 === "nonref" ? "active" : ""}" data-t1="nonref">Non-Refusal Only</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="subcard">
+              <div style="font-size:12px; font-weight:700; color:var(--primary); margin-bottom:6px;">GRAFIK FAITHFULNESS</div>
+              ${svgHorizBars(rows, state.t1 === "all")}
+              ${rows.map((r) => `<div class="row-between" style="font-size:12px; border-top:1px solid var(--border); padding-top:6px; margin-top:6px;"><span><strong>${r.arm}</strong> &bull; NLI ${r.nli.toFixed(4)}</span><span class="muted">${r.note}</span></div>`).join("")}
+            </div>
+            <div class="subcard" style="overflow-x:auto;">
+              <div style="font-size:12px; font-weight:700; color:var(--chart-2); margin-bottom:6px;">FAITHFULNESS PER STRATUM KESULITAN</div>
+              <table>
+                <thead><tr><th>Stratum</th><th>B1</th><th>B2</th><th>S3-Prose</th><th style="color:var(--success)">S3-Surgical</th></tr></thead>
+                <tbody>${DATA.strataCompare.map((r) => `<tr><td><strong>${r.s}</strong></td><td class="mono">${r.b1.toFixed(4)}</td><td class="mono">${r.b2.toFixed(4)}</td><td class="mono">${r.sp.toFixed(4)}</td><td class="mono" style="font-weight:700; color:var(--success)">${r.s3.toFixed(4)}</td></tr>`).join("")}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else if (state.lab === "tier2") {
+        box.innerHTML = `
+          <div class="subcard" style="margin-bottom:14px;"><strong>Ablasi 7-Arm Iso-Budget (N=80 &times; 7 = 560)</strong><div class="muted">Friedman &chi;&sup2; = 226.9066 (p = 0.0) membuktikan S3-Surgical unggul terhadap seluruh komponen ablasi.</div></div>
+          <div class="grid-2">
+            <div class="subcard">${svgHorizBars(DATA.tier2SevenArms, true)}</div>
+            <div class="subcard" style="overflow-x:auto;">
+              <table>
+                <thead><tr><th>Arm</th><th>Faithfulness</th><th>Token</th><th>p_holm &amp; Cliff &delta;</th></tr></thead>
+                <tbody>${DATA.tier2SevenArms.slice().reverse().map((r) => `<tr><td style="${r.best ? "font-weight:700;color:var(--success)" : ""}">${r.arm}</td><td class="mono">${r.faith.toFixed(4)}</td><td class="mono">${r.tok.toLocaleString("id-ID")}</td><td class="mono">${r.pHolm}</td></tr>`).join("")}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else if (state.lab === "matrix") {
+        const cm = DATA.crossModel, sel = cm.cells[state.mat], [wi, ci] = state.mat.split("-").map(Number);
+        const bg = (f) => f >= 0.9 ? "var(--success-soft)" : f >= 0.78 ? "var(--primary-soft)" : "var(--error-soft)";
+        box.innerHTML = `
+          <div class="grid-2">
+            <div class="subcard" style="overflow-x:auto;">
+              <table>
+                <thead><tr><th>Writer &darr; / Checker &rarr;</th>${cm.checkers.map((c) => `<th>${c}</th>`).join("")}</tr></thead>
+                <tbody>
+                  ${cm.writers.map((w, r) => `<tr><td class="mono" style="font-weight:700;">${w}</td>${cm.checkers.map((_, c) => {
+                    const k = `${r}-${c}`, cell = cm.cells[k];
+                    return `<td><div class="heat-cell ${k === state.mat ? "active" : ""}" data-matrix="${k}" style="background:${bg(cell.faith)}"><div class="mono" style="font-weight:700;">${cell.faith.toFixed(4)}</div><div class="muted" style="font-size:11px;">Pass ${cell.pass.toFixed(1)}% &bull; ${(cell.tok / 1000).toFixed(1)}k</div></div></td>`;
+                  }).join("")}</tr>`).join("")}
+                </tbody>
+              </table>
+            </div>
+            <div class="subcard" style="display:flex; flex-direction:column; gap:10px;">
+              <div style="font-size:12px; font-weight:700; color:var(--primary);">INSPEKTOR SEL MATRIKS</div>
+              <div class="mono" style="font-weight:700;">${cm.writers[wi]} &times; ${cm.checkers[ci]}</div>
+              <div class="grid-2">
+                <div class="card" style="padding:10px;"><div class="muted">Faithfulness</div><div class="mono" style="font-size:18px;font-weight:700;color:var(--primary)">${sel.faith.toFixed(4)}</div></div>
+                <div class="card" style="padding:10px;"><div class="muted">Strict Pass</div><div class="mono" style="font-size:18px;font-weight:700;color:var(--success)">${sel.pass.toFixed(1)}%</div></div>
+                <div class="card" style="padding:10px;"><div class="muted">Relevance</div><div class="mono" style="font-size:16px;font-weight:700;">${sel.rel.toFixed(4)}</div></div>
+                <div class="card" style="padding:10px;"><div class="muted">Token Rata2</div><div class="mono" style="font-size:16px;font-weight:700;">${sel.tok.toLocaleString("id-ID")}</div></div>
+              </div>
+              <div class="muted">Kapasitas Writer mendominasi (+20 pp), sedangkan checker asimetris (<span class="mono">qwen x gpt-oss</span>) menaikkan pass rate 57.5% &rarr; 85.0% dengan hemat 29.5% token.</div>
+            </div>
+          </div>
+        `;
+      } else {
+        box.innerHTML = `
+          <div class="grid-3">
+            <div class="subcard"><h3>Judge 1: gpt-6-luna</h3><div class="mono" style="font-size:19px;font-weight:700;color:var(--primary);margin:6px 0;">2.969 req (0% error)</div><div class="muted">Batch &amp; Sync API OpenAI ($2.39 dari $5.00 terpakai).</div></div>
+            <div class="subcard"><h3>Judge 2: gpt-6.2-sol</h3><div class="mono" style="font-size:19px;font-weight:700;color:var(--chart-2);margin:6px 0;">r = 0.7188 (&rho; = 0.7294)</div><div class="muted">Kalibrasi N=60 acak: peringkat S3-Surgical 0.9263 &gt; B1 0.8933 &gt; S3-Prose 0.8720 &gt; B2 0.8625.</div></div>
+            <div class="subcard"><h3>Judge 3: mDeBERTa NLI</h3><div class="mono" style="font-size:19px;font-weight:700;color:var(--success);margin:6px 0;">r = 0.5568 (N=1.000)</div><div class="muted">Hakim NLI lokal non-LLM (p=1.7e-82). Multi-Hop: ACV 0.4733 vs Prose 0.2333.</div></div>
+          </div>
+        `;
+      }
+    }
+
+    function renderAudit() {
+      el("mastBars").innerHTML = DATA.mastMetrics.map((m) => `
+        <div class="subcard">
+          <div class="row-between" style="font-size:12.5px; margin-bottom:4px;"><strong>${m.label}</strong><span class="mono" style="font-weight:700; color:${m.color}">${m.value}</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${m.pct}%; background:${m.color}"></div></div>
+          <div class="muted" style="font-size:11.5px; margin-top:4px;">${m.desc}</div>
+        </div>
+      `).join("");
+
+      el("injChart").innerHTML = DATA.injectionClasses.map((ic) => `
+        <div class="subcard node-card ${ic.id === state.inj ? "active" : ""}" data-inj="${ic.id}">
+          <div class="row-between" style="font-size:12.5px; margin-bottom:6px;"><strong>${ic.name}</strong><span class="mono" style="font-size:11.5px;">Prose ${ic.rev}% | +URL Guard <strong style="color:var(--success)">${ic.acvGuard}%</strong></span></div>
+          <div class="grid-3" style="font-size:11px;">
+            <div><div class="muted">Prose: ${ic.rev}%</div><div class="bar-track"><div class="bar-fill" style="width:${ic.rev}%; background:var(--warning)"></div></div></div>
+            <div><div class="muted">ACV Body: ${ic.acvBody}%</div><div class="bar-track"><div class="bar-fill" style="width:${ic.acvBody}%; background:var(--chart-2)"></div></div></div>
+            <div><div class="muted">+Guard: ${ic.acvGuard}%</div><div class="bar-track"><div class="bar-fill" style="width:${ic.acvGuard}%; background:var(--success)"></div></div></div>
+          </div>
+        </div>
+      `).join("");
+
+      const cur = DATA.injectionClasses.find((x) => x.id === state.inj);
+      el("injDetail").innerHTML = `<strong style="color:var(--primary)">${cur.name}:</strong> ${cur.explain}`;
+    }
+
+    function renderFigures() {
+      el("figuresGrid").innerHTML = DATA.figures.map((f) => `
+        <div class="subcard fig-card" data-fig="${f.file}" data-title="${f.title}">
+          <div style="font-weight:700; font-size:13px;">${f.title}</div>
+          <img src="${f.file}" alt="${f.title}" loading="lazy" />
+          <div class="muted" style="font-size:11.5px;">Klik untuk perbesar layar penuh</div>
+        </div>
+      `).join("");
+    }
+
+    function renderDospem() {
+      const list = [
+        ["Benchmark NusantaraFact-250 & Korpus Beku (100% Gate Korpus)", true],
+        ["Retrieval Baseline N=40 (+40.75 pp Precision@10)", true],
+        ["Tier 1 Full Benchmark (1.000 Run Batch OpenAI)", true],
+        ["Tier 2 Ablasi 7-Arm Iso-Budget (560 Baris)", true],
+        ["Matriks Cross-Model 3x3 (360 Run)", true],
+        ["Injeksi 5 Kelas (N=200) + URL Guard (18/18)", true],
+        ["Triangulasi 3 Judge + Audit Biaya $2.39", true],
+        ["Human Evaluation Kampus (240 Klaim + 24 Pasang)", false]
+      ];
+      el("readinessList").innerHTML = list.map(([txt, ok]) => `
+        <div class="subcard row-between" style="padding:10px 12px; font-size:12.5px;">
+          <span><strong>${ok ? "&#10003;" : "!"}</strong> ${txt}</span>
+          <span class="pill ${ok ? "success" : "warning"}" style="font-size:11px;">${ok ? "Selesai" : "Menunggu Rater"}</span>
+        </div>
+      `).join("");
+
+      el("qaList").innerHTML = DATA.qaItems.map((it, idx) => `
+        <div class="subcard" style="padding:0; overflow:hidden;">
+          <button class="btn qa-btn" data-qa="${idx}" style="width:100%; text-align:left; border:none; border-radius:0; background:transparent; color:var(--text); display:flex; justify-content:space-between; align-items:center;">
+            <span>${idx + 1}. ${it.q}</span>
+            <span class="mono" style="color:var(--primary)">${state.qa === idx ? "-" : "+"}</span>
+          </button>
+          ${state.qa === idx ? `<div class="muted" style="padding:10px 14px; border-top:1px solid var(--border);">${it.a}</div>` : ""}
+        </div>
+      `).join("");
+    }
+
+    document.addEventListener("click", (e) => {
+      const tb = e.target.closest("[data-tab]");
+      if (tb) {
+        state.tab = tb.dataset.tab;
+        document.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.tab));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("hidden", p.id !== `tab-${state.tab}`));
+        return;
+      }
+      if (e.target.closest("#themeToggle")) {
+        const html = document.documentElement;
+        const next = html.getAttribute("data-theme") === "light" ? "dark" : "light";
+        html.setAttribute("data-theme", next);
+        el("themeToggle").textContent = next === "light" ? "Tema Gelap" : "Tema Terang";
+        return;
+      }
+      if (e.target.closest("#modeDospem")) { state.audience = "dospem"; renderAudience(); renderBars("strataChart", DATA.strata); return; }
+      if (e.target.closest("#modeTeknis")) { state.audience = "teknis"; renderAudience(); renderBars("strataChart", DATA.strata); return; }
+      const ph = e.target.closest("[data-phase]"); if (ph) { state.phase = ph.dataset.phase; renderPhases(); return; }
+      const sv = e.target.closest(".acv-svg-node"); if (sv) { state.acvStep = Number(sv.dataset.step); renderAcvFlow(); return; }
+      if (e.target.closest("#prevAcvStep")) { state.acvStep = (state.acvStep + 5) % 6; renderAcvFlow(); return; }
+      if (e.target.closest("#nextAcvStep")) { state.acvStep = (state.acvStep + 1) % 6; renderAcvFlow(); return; }
+      const cs = e.target.closest("[data-case]"); if (cs) { state.cas = cs.dataset.case; renderCase(); return; }
+      const lb = e.target.closest("[data-lab]"); if (lb) { state.lab = lb.dataset.lab; renderLab(); return; }
+      const t1 = e.target.closest("[data-t1]"); if (t1) { state.t1 = t1.dataset.t1; renderLab(); return; }
+      const mt = e.target.closest("[data-matrix]"); if (mt) { state.mat = mt.dataset.matrix; renderLab(); return; }
+      const ij = e.target.closest("[data-inj]"); if (ij) { state.inj = ij.dataset.inj; renderAudit(); return; }
+      const fg = e.target.closest("[data-fig]");
+      if (fg) {
+        el("modalTitle").textContent = fg.dataset.title;
+        el("modalImg").src = fg.dataset.fig;
+        el("figModal").classList.remove("hidden");
+        return;
+      }
+      if (e.target.closest("#modalClose") || e.target.id === "figModal") {
+        el("figModal").classList.add("hidden");
+        return;
+      }
+      const qa = e.target.closest("[data-qa]");
+      if (qa) { const idx = Number(qa.dataset.qa); state.qa = state.qa === idx ? -1 : idx; renderDospem(); }
+    });
+
+    renderAudience();
+    renderPhases();
+    renderBars("strataChart", DATA.strata);
+    renderBars("genreChart", DATA.genres, 250);
+    renderAcvFlow();
+    renderCase();
+    renderLab();
+    renderAudit();
+    renderFigures();
+    renderDospem();
+  </script>
+</body>
+</html>

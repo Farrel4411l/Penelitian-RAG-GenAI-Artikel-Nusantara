@@ -1,0 +1,482 @@
+[
+  {
+    "topic_id": "H_W01",
+    "genre": "Wisata & Destinasi (Travel)",
+    "strata": "head",
+    "query": "Taman Nasional Komodo",
+    "gold_urls": [
+      "https://id.wikipedia.org/wiki/Taman_Nasional_Komodo",
+      "https://id.wikipedia.org/wiki/Komodo",
+      "https://id.wikipedia.org/wiki/Pulau_Komodo"
+    ],
+    "primary_gold_url": "https://id.wikipedia.org/wiki/Taman_Nasional_Komodo"
+  },
+  {
+    "topic_id": "H_W02",
+    "genre": "Wisata & Destinasi (Travel)",
+    "strata": "head",
+    "query": "Kawah Ijen",
+    "gold_urls": [
+      "https://id.wikipedia.org/wiki/Danau_Kawah_Ijen",
+      "https://id.wikipedia.org/wiki/Ijen,_Bondowoso",
+      "https://id.wikipedia.org/wiki/Licin,_Banyuwangi"
+    ],
+    "primary_gold_url": "https://id.wikipedia.org/wiki/Danau_Kawah_Ijen"
+  },
+  {
+    "topic_id": "H_W03",
+    "genre": "Wisata & Destinasi (Travel)",
+    "strata": "head",
+    "query": "Kepulauan Raja Ampat",
+    "gold_urls": [
+      "https://id.wikipedia.org/wiki/Kabupaten_Raja_Ampat",
+      "https://id.wikipedia.org/wiki/Tambang_Raja_Ampat",
+      "https://id.wikipedia.org/wiki/Kota_Waisai,_Raja_Ampat"
+    ],
+    "primary_gold_url": "https://id.wikipedia.org/wiki/Kabupaten_Raja_Ampat"
+  },
+  {
+    "topic_id": "H_W04",
+    "genre": "Wisata & Destinasi (Travel)",
+    "strata": "head",
+    "query": "Danau Toba",
+    "gold_urls": [
+      "https://id.wikipedia.org/wiki/Danau_Toba",
+      "https://id.wikipedia.org/wiki/Kabupaten_Toba",
+      "https://id.wikipedia.org/wiki/Gunung_Toba"
+    ],
+    "primary_gold_url": "https://id.wikipedia.org/wiki/Danau_Toba"
+  },
+  {
+    "topic_id": "H_W05",
+    "genre": "Wisata & Destinasi (Travel)",
+    "strata": "head",
+    "query": "Gunung Bromo",
+    "gold_urls": [
+      "https://id.wikipedia.org/wiki/Gunung_Bromo",
+      "https://id.wikipedia.org/wiki/Taman_Nasional_Bromo_Tengger_Semeru",
+      "https://id.wikipedia.org/wiki/Penjaga_Gunung_Bromo"
+    ],
+    "primary_gold_url": "https://id.wikipedia.org/wiki/Gunung_Bromo"
+  },
+  {
+    "topic_id": "H_W06",
+    "genre": "Wisata & Destinasi (Travel)",
+    "strata": "head",
+    "query": "Nusa Penida",
+    "gold_urls": [
+      "https://id.wikipedia.org/wiki/Nusa_Penida",
+      "https://id.wikipedia.org/wiki/Nusa_Penida,_Klungkung",
+      "https://id.wikipedia.org/wiki/Bahasa_Bali_Nusa_Penida"
+    ],
+    "primary_gold_url": "https://id.wikipedia.org/wiki/Nusa_Penida"
+  },
+  {
+    "topic_id": "H_W07",
+    "genre": "Wisata & Destinasi (Travel)",
+    "strata": "head",
+    "query": "Taman Nasional Tanjung Puting",
+    "gold_urls": [
+      "https://id.wikipedia.org/wiki/Taman_Nasional_Tanjung_Puting",
+      "https://id.wikipedia.org/wiki/Balai_Taman_Nasional",
+      "https://id.wikipedia.org/wiki/Cagar_Biosfer_Tanjung_Puting"
+    ],
+    "primary_gold_url": "https://id.wikipedia.org/wiki/Taman_Nasional_Tanjung_Puting"
+  },
+  {
+    "topic_id": "H_W08",
+    "genre": "Wisata & Destinasi (Travel)",
+    "strata": "head",
+    "query": "Gunung Rinjani",
+    "gold_urls": [
+      "https://id.wikipedia.org/wiki/Gunung_Rinjani",
+      "https://id.wikipedia.org/wiki/Taman_Nasional_Gunung_Rinjani",
+      "https://id.wikipedia.org/wiki/3726_mdpl_(buku)"
+    ],
+    "primary_gold_url": "https://id.wikipedia.org/wiki/Gunung_Rinjani"
+  },
+  {
+    "topic_id": "H_W09",
+    "genre": "Wisata & Destinasi (Travel)",
+    "strata": "head",
+    "query": "Kepulauan Banda",
+    "gold_urls": [
+      "https://id.wikipedia.org/wiki/Kepulauan_Banda",
+      "https://id.wikipedia.org/wiki/Banda_Neira",
+      "https://id.wikipedia.org/wiki/Penaklukan_Kepulauan_Banda_oleh_Belanda"
+    ],
+    "primary_gold_url": "https://id.wikipedia.org/wiki/Kepulauan_Banda"
+  },
+  {
+    "topic_id": "H_W10",
+    "genre": "Wisata & Destinasi (Travel)",
+    "strata": "head",
+    "query": "Taman Nasional Wakatobi",
+    "gold_urls": [
+      "https://id.wikipedia.org/wiki/Taman_Nasional_Wakatobi",
+      "https://id.wikipedia.org/wiki/Kabupaten_Wakatobi",
+      "https://id.wikipedia.org/wiki/Rp10.000"
+    ],
+    "primary_gold_url": "https://id.wikipedia.org/wiki/Taman_Nasional_Wakatobi"
+  },
+  {
+    "topic_id": "H_K01",
+    "genre": "Kuliner Nusantara",
+    "strata": "head",
+    "query": "Rendang",
+    "gold_urls": [
+      "https://id.wikipedia.org/wiki/Rendang",
+      "https://id.wikipedia.org/wiki/Rendang,_Karangasem",
+      "https://id.wikipedia.org/wiki/Rendang_belut"
+    ],
+    "primary_gold_url": "https://id.wikipedia.org/wiki/Rendang"
+  },
+  {
+    "topic_id": "H_K02",
+    "genre": "Kuliner Nusantara",
+    "strata": "head",
+    "query": "Pempek",
+    "gold_urls": [
+      "https://id.wikipedia.org/wiki/Pempek",
+      "https://id.wikipedia.org/wiki/Pempek_kulit",
+      "https://id.wikipedia.org/wiki/Pempek_sambal"
+    ],
+    "primary_gold_url": "https://id.wikipedia.org/wiki/Pempek"
+  },
+  {
+    "topic_id": "H_K03",
+    "genre": "Kuliner Nusantara",
+    "strata": "head",
+    "query": "Gudeg",
+    "gold_urls": [
+      "https://id.wikipedia.org/wiki/Gudeg",
+      "https://id.wikipedia.org/wiki/Gudeg_Mbarek_Bu_Hajah_Amad",
+      "https://id.wikipedia.org/wiki/Gudeg_Yu_Narni"
+    ],
+    "primary_gold_url": "https://id.wikipedia.org/wiki/Gudeg"
+  },
+  {
+    "topic_id": "H_K04",
+    "genre": "Kuliner Nusantara",
+    "strata": "head",
+    "query": "Rawon",
+    "gold_urls": [
+      "https://id.wikipedia.org/wiki/Rawon",
+      "https://id.wikipedia.org/wiki/Pecel_Rawon",
+      "https://id.wikipedia.org/wiki/Rawon_Nguling"
+    ],
+    "primary_gold_url": "https://id.wikipedia.org/wiki/Rawon"
+  },
+  {
+    "topic_id": "H_K05",
+    "genre": "Kuliner Nusantara",
+    "strata": "head",
+    "query": "Coto Makassar",
+    "gold_urls": [
+      "https://id.wikipedia.org/wiki/Coto_makassar",
+      "https://id.wikipedia.org/wiki/Soto",
+      "https://id.wikipedia.org/wiki/Kota_Makassar"
+    ],
+    "primary_gold_url": "https://id.wikipedia.org/wiki/Coto_makassar"
+  },
+  {
+    "topic_id": "H_K06",
+    "genre": "Kuliner Nusantara",
+    "strata": "head",
+    "query": "Papeda",
+    "gold_urls": [
+      "https://id.wikipedia.org/wiki/Papeda",
+      "https://id.wikipedia.org/wiki/Papua",
+      "https://id.wikipedia.org/wiki/Sagu"
+    ],
+    "primary_gold_url": "https://id.wikipedia.org/wiki/Papeda"
+  },
+  {
+    "topic_id": "H_K07",
+    "genre": "Kuliner Nusantara",
+    "strata": "head",
+    "query": "Sate lilit",
+    "gold_urls": [
+      "https://id.wikipedia.org/wiki/Sate_lilit",
+      "https://id.wikipedia.org/wiki/Sate",
+      "https://id.wikipedia.org/wiki/Pesugihan_Sate_Gagak"
+    ],
+    "primary_gold_url": "https://id.wikipedia.org/wiki/Sate_lilit"
+  },
+  {
+    "topic_id": "H_K08",
+    "genre": "Kuliner Nusantara",
+    "strata": "head",
+    "query": "Nasi goreng",
+    "gold_urls": [
+      "https://id.wikipedia.org/wiki/Nasi_goreng",
+      "https://id.wikipedia.org/wiki/Nasi_goreng_(Nusantara)",
+      "https://id.wikipedia.org/wiki/Nasi_uduk"
+    ],
+    "primary_gold_url": "https://id.wikipedia.org/wiki/Nasi_goreng"
+  },
+  {
+    "topic_id": "H_K09",
+    "genre": "Kuliner Nusantara",
+    "strata": "head",
+    "query": "Ayam betutu",
+    "gold_urls": [
+      "https://id.wikipedia.org/wiki/Ayam_betutu",
+      "https://id.wikipedia.org/wiki/Ayam_geprek",
+      "https://id.wikipedia.org/wiki/Bebek_betutu"
+    ],
+    "primary_gold_url": "https://id.wikipedia.org/wiki/Ayam_betutu"
+  },
+  {
+    "topic_id": "H_K10",
+    "genre": "Kuliner Nusantara",
+    "strata": "head",
+    "query": "Kerak telor",
+    "gold_urls": [
+      "https://id.wikipedia.org/wiki/Kerak_telor",
+      "https://id.wikipedia.org/wiki/Kerak_nasi",
+      "https://id.wikipedia.org/wiki/Rizky_Nazar"
+    ],
+    "primary_gold_url": "https://id.wikipedia.org/wiki/Kerak_telor"
+  },
+  {
+    "topic_id": "H_S01",
+    "genre": "Sejarah & Misteri Lokal",
+    "strata": "head",
+    "query": "Candi Borobudur",
+    "gold_urls": [
+      "https://id.wikipedia.org/wiki/Borobudur",
+      "https://id.wikipedia.org/wiki/Candi",
+      "https://id.wikipedia.org/wiki/Candi_Sewu"
+    ],
+    "primary_gold_url": "https://id.wikipedia.org/wiki/Borobudur"
+  },
+  {
+    "topic_id": "H_S02",
+    "genre": "Sejarah & Misteri Lokal",
+    "strata": "head",
+    "query": "Candi Prambanan",
+    "gold_urls": [
+      "https://id.wikipedia.org/wiki/Candi_Prambanan",
+      "https://id.wikipedia.org/wiki/Candi",
+      "https://id.wikipedia.org/wiki/Candi_Sewu"
+    ],
+    "primary_gold_url": "https://id.wikipedia.org/wiki/Candi_Prambanan"
+  },
+  {
+    "topic_id": "H_S03",
+    "genre": "Sejarah & Misteri Lokal",
+    "strata": "head",
+    "query": "Lawang Sewu",
+    "gold_urls": [
+      "https://id.wikipedia.org/wiki/Lawang_Sewu",
+      "https://id.wikipedia.org/wiki/Lawang_Sewu:_Dendam_Kuntilanak",
+      "https://id.wikipedia.org/wiki/Dunia_Lain"
+    ],
+    "primary_gold_url": "https://id.wikipedia.org/wiki/Lawang_Sewu"
+  },
+  {
+    "topic_id": "H_S04",
+    "genre": "Sejarah & Misteri Lokal",
+    "strata": "head",
+    "query": "Taman Nasional Alas Purwo",
+    "gold_urls": [
+      "https://id.wikipedia.org/wiki/Taman_Nasional_Alas_Purwo",
+      "https://id.wikipedia.org/wiki/Taman_Nasional_Ujung_Kulon",
+      "https://id.wikipedia.org/wiki/Wacana_pemindahan_badak_jawa"
+    ],
+    "primary_gold_url": "https://id.wikipedia.org/wiki/Taman_Nasional_Alas_Purwo"
+  },
+  {
+    "topic_id": "H_S05",
+    "genre": "Sejarah & Misteri Lokal",
+    "strata": "head",
+    "query": "Museum Benteng Vredeburg",
+    "gold_urls": [
+      "https://id.wikipedia.org/wiki/Benteng_Vred%D0%B5burg",
+      "https://id.wikipedia.org/wiki/Lokomotif_Bima_Kunting",
+      "https://id.wikipedia.org/wiki/Museum_dan_Cagar_Budaya"
+    ],
+    "primary_gold_url": "https://id.wikipedia.org/wiki/Benteng_Vred%D0%B5burg"
+  },
+  {
+    "topic_id": "H_S06",
+    "genre": "Sejarah & Misteri Lokal",
+    "strata": "head",
+    "query": "Situs Gunung Padang",
+    "gold_urls": [
+      "https://id.wikipedia.org/wiki/Situs_Gunung_Padang",
+      "https://id.wikipedia.org/wiki/Kabupaten_Padang_Lawas_Utara",
+      "https://id.wikipedia.org/wiki/Situs_Wadu_Pa%27a"
+    ],
+    "primary_gold_url": "https://id.wikipedia.org/wiki/Situs_Gunung_Padang"
+  },
+  {
+    "topic_id": "H_S07",
+    "genre": "Sejarah & Misteri Lokal",
+    "strata": "head",
+    "query": "Istana Maimun",
+    "gold_urls": [
+      "https://id.wikipedia.org/wiki/Istana_Maimun",
+      "https://id.wikipedia.org/wiki/Maimun_Zubair",
+      "https://id.wikipedia.org/wiki/Medan_Maimun,_Medan"
+    ],
+    "primary_gold_url": "https://id.wikipedia.org/wiki/Istana_Maimun"
+  },
+  {
+    "topic_id": "H_S08",
+    "genre": "Sejarah & Misteri Lokal",
+    "strata": "head",
+    "query": "Candi Muara Takus",
+    "gold_urls": [
+      "https://id.wikipedia.org/wiki/Candi_Muara_Takus",
+      "https://id.wikipedia.org/wiki/Candi",
+      "https://id.wikipedia.org/wiki/Kompleks_Candi_Muaro_Jambi"
+    ],
+    "primary_gold_url": "https://id.wikipedia.org/wiki/Candi_Muara_Takus"
+  },
+  {
+    "topic_id": "H_S09",
+    "genre": "Sejarah & Misteri Lokal",
+    "strata": "head",
+    "query": "Benteng Rotterdam",
+    "gold_urls": [
+      "https://id.wikipedia.org/wiki/Benteng_Rotterdam",
+      "https://id.wikipedia.org/wiki/Benteng_Kalamata",
+      "https://id.wikipedia.org/wiki/Pertempuran_Dunkirk"
+    ],
+    "primary_gold_url": "https://id.wikipedia.org/wiki/Benteng_Rotterdam"
+  },
+  {
+    "topic_id": "H_S10",
+    "genre": "Sejarah & Misteri Lokal",
+    "strata": "head",
+    "query": "Situs Batujaya",
+    "gold_urls": [
+      "https://id.wikipedia.org/wiki/Percandian_Batujaya",
+      "https://id.wikipedia.org/wiki/Batujaya,_Karawang",
+      "https://id.wikipedia.org/wiki/Museum_Situs_Batujaya"
+    ],
+    "primary_gold_url": "https://id.wikipedia.org/wiki/Percandian_Batujaya"
+  },
+  {
+    "topic_id": "H_B01",
+    "genre": "Budaya & Fakta Unik",
+    "strata": "head",
+    "query": "Suku Baduy",
+    "gold_urls": [
+      "https://id.wikipedia.org/wiki/Suku_Badui",
+      "https://id.wikipedia.org/wiki/Badui_Luar",
+      "https://id.wikipedia.org/wiki/Seba_Baduy"
+    ],
+    "primary_gold_url": "https://id.wikipedia.org/wiki/Suku_Badui"
+  },
+  {
+    "topic_id": "H_B02",
+    "genre": "Budaya & Fakta Unik",
+    "strata": "head",
+    "query": "Wae Rebo",
+    "gold_urls": [
+      "https://id.wikipedia.org/wiki/Wae_Rebo",
+      "https://id.wikipedia.org/wiki/Mbaru_Niang",
+      "https://id.wikipedia.org/wiki/Satar_Lenda,_Satar_Mese_Barat,_Manggarai"
+    ],
+    "primary_gold_url": "https://id.wikipedia.org/wiki/Wae_Rebo"
+  },
+  {
+    "topic_id": "H_B03",
+    "genre": "Budaya & Fakta Unik",
+    "strata": "head",
+    "query": "Suku Toraja",
+    "gold_urls": [
+      "https://id.wikipedia.org/wiki/Suku_Toraja",
+      "https://id.wikipedia.org/wiki/Kabupaten_Tana_Toraja",
+      "https://id.wikipedia.org/wiki/Suku_Mamasa"
+    ],
+    "primary_gold_url": "https://id.wikipedia.org/wiki/Suku_Toraja"
+  },
+  {
+    "topic_id": "H_B04",
+    "genre": "Budaya & Fakta Unik",
+    "strata": "head",
+    "query": "Batik",
+    "gold_urls": [
+      "https://id.wikipedia.org/wiki/Batik",
+      "https://id.wikipedia.org/wiki/Kota_Surakarta",
+      "https://id.wikipedia.org/wiki/Batik_Air"
+    ],
+    "primary_gold_url": "https://id.wikipedia.org/wiki/Batik"
+  },
+  {
+    "topic_id": "H_B05",
+    "genre": "Budaya & Fakta Unik",
+    "strata": "head",
+    "query": "Wayang kulit",
+    "gold_urls": [
+      "https://id.wikipedia.org/wiki/Wayang_kulit",
+      "https://id.wikipedia.org/wiki/Wayang",
+      "https://id.wikipedia.org/wiki/Wayang_golek"
+    ],
+    "primary_gold_url": "https://id.wikipedia.org/wiki/Wayang_kulit"
+  },
+  {
+    "topic_id": "H_B06",
+    "genre": "Budaya & Fakta Unik",
+    "strata": "head",
+    "query": "Tari Kecak",
+    "gold_urls": [
+      "https://id.wikipedia.org/wiki/Kecak",
+      "https://id.wikipedia.org/wiki/Bali",
+      "https://id.wikipedia.org/wiki/Wayan_Limbak"
+    ],
+    "primary_gold_url": "https://id.wikipedia.org/wiki/Kecak"
+  },
+  {
+    "topic_id": "H_B07",
+    "genre": "Budaya & Fakta Unik",
+    "strata": "head",
+    "query": "Angklung",
+    "gold_urls": [
+      "https://id.wikipedia.org/wiki/Angklung",
+      "https://id.wikipedia.org/wiki/Angklung_padaeng",
+      "https://id.wikipedia.org/wiki/Angklung_buhun"
+    ],
+    "primary_gold_url": "https://id.wikipedia.org/wiki/Angklung"
+  },
+  {
+    "topic_id": "H_B08",
+    "genre": "Budaya & Fakta Unik",
+    "strata": "head",
+    "query": "Pinisi",
+    "gold_urls": [
+      "https://id.wikipedia.org/wiki/Pinisi",
+      "https://id.wikipedia.org/wiki/Pinisi_Edutainment_Park",
+      "https://id.wikipedia.org/wiki/Sunda_Kelapa"
+    ],
+    "primary_gold_url": "https://id.wikipedia.org/wiki/Pinisi"
+  },
+  {
+    "topic_id": "H_B09",
+    "genre": "Budaya & Fakta Unik",
+    "strata": "head",
+    "query": "Subak",
+    "gold_urls": [
+      "https://id.wikipedia.org/wiki/Subak",
+      "https://id.wikipedia.org/wiki/Museum_Subak",
+      "https://id.wikipedia.org/wiki/Museum_Subak_Masceti"
+    ],
+    "primary_gold_url": "https://id.wikipedia.org/wiki/Subak"
+  },
+  {
+    "topic_id": "H_B10",
+    "genre": "Budaya & Fakta Unik",
+    "strata": "head",
+    "query": "Tabuik",
+    "gold_urls": [
+      "https://id.wikipedia.org/wiki/Tabuik",
+      "https://id.wikipedia.org/wiki/Kota_Pariaman",
+      "https://id.wikipedia.org/wiki/Sumatera_Barat"
+    ],
+    "primary_gold_url": "https://id.wikipedia.org/wiki/Tabuik"
+  }
+]

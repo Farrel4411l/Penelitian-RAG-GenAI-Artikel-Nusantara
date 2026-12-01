@@ -1,0 +1,8 @@
+{
+  "total_topics": 250,
+  "in_domain_and_cf_topics": 230,
+  "topics_with_gte_2_sources": 230,
+  "missing_sources_topics": [],
+  "retrieval_gold_count": 40,
+  "gate1_passed": true
+}

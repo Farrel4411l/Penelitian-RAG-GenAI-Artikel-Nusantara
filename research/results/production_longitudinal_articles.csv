@@ -1,0 +1,61 @@
+id,run_date,genre,topic,writer_model,reviewer_model,fact_check_passed,fact_check_revisions,final_check_passed,final_check_score,seo_score,vision_score,writer_tokens,reviewer_tokens,grader_tokens,final_checker_tokens,total_tokens,total_latency
+2,2026-10-28 09:51 WIB,Sejarah & Misteri Lokal,Situs Batujaya dan Kabupaten Karawang,gemini/gemini-3.5-flash,groq/openai/gpt-oss-120b,True,1,True,95,,,7094,5253,1207,2257,15811,94.48
+3,2026-11-06 15:39 WIB,Wisata & Destinasi (Travel),Masjid Agung Jawa Tengah dan Kota Semarang,gemini/gemini-3.5-flash,groq/openai/gpt-oss-120b,True,1,True,92,,88.0,7477,6022,2580,2436,18515,142.33
+4,2026-11-06 15:42 WIB,Kuliner Nusantara,Es Pisang Ijo dan Kota Makassar,gemini/gemini-3.5-flash,groq/openai/gpt-oss-120b,True,1,False,85,,95.0,6650,5245,1251,2198,15344,109.7
+5,2026-11-06 15:44 WIB,Sejarah & Misteri Lokal,Candi Muara Takus dan Kabupaten Kampar,gemini/gemini-3.5-flash,groq/openai/gpt-oss-120b,True,2,True,95,,95.0,14823,10798,1743,2161,29525,136.62
+6,2026-11-07 14:55 WIB,Wisata & Destinasi (Travel),Dataran Tinggi Dieng dan Kabupaten Wonosobo,gemini/gemini-3.5-flash,groq/openai/gpt-oss-120b,True,1,True,95,,88.0,8532,5966,1166,2083,17747,170.49
+7,2026-11-07 14:57 WIB,Kuliner Nusantara,Rawon dan Surabaya,gemini/gemini-3.5-flash,groq/openai/gpt-oss-120b,True,1,True,95,,82.0,6508,4984,0,1904,13396,163.7
+8,2026-11-07 15:00 WIB,Sejarah & Misteri Lokal,Candi Penataran dan Kabupaten Blitar,gemini/gemini-3.5-flash,groq/openai/gpt-oss-120b,True,1,True,94,,88.0,7510,5047,1566,2381,16504,98.05
+9,2026-11-07 15:02 WIB,Budaya & Fakta Unik,Rumah Betang dan Kalimantan Tengah,gemini/gemini-3.5-flash,groq/openai/gpt-oss-120b,True,3,True,93,,95.0,22662,16794,1692,2557,43705,155.86
+10,2026-11-08 22:43 WIB,Kuliner Nusantara,Es Pisang Ijo dan Kota Makassar,gemini/gemini-3.5-flash,groq/openai/gpt-oss-120b,True,2,True,95,,95.0,11321,10248,1384,1995,24948,160.23
+11,2026-11-13 00:00 WIB,Wisata & Destinasi (Travel),Desa Wisata Nglanggeran dan Kabupaten Gunungkidul,gemini/gemini-3.5-flash,groq/openai/gpt-oss-120b,True,1,True,95,,82.0,7396,5389,1380,2461,16626,123.48
+12,2026-11-13 00:02 WIB,Kuliner Nusantara,Lontong Sayur dan Kota Jakarta,gemini/gemini-3.5-flash,groq/openai/gpt-oss-120b,True,3,True,92,,85.0,21371,16537,1496,2541,41945,239.41
+13,2026-11-13 00:29 WIB,Sejarah & Misteri Lokal,Trowulan,cohere/command-a-plus-05-2026,groq/openai/gpt-oss-120b,True,1,True,95,92.0,90.0,6037,5341,1104,3083,15565,87.2
+14,2026-11-13 00:26 WIB,Sejarah & Misteri Lokal,Situs Gunung Padang,gemini/gemini-3.5-flash,groq/openai/gpt-oss-120b,True,1,True,95,100.0,90.0,15458,15978,2723,2968,37127,144.03
+15,2026-11-13 00:27 WIB,Sejarah & Misteri Lokal,Candi Borobudur,cohere/command-a-plus-05-2026,groq/openai/gpt-oss-120b,False,3,True,92,92.0,90.0,15940,17322,1017,4804,39083,173.16
+16,2026-11-13 00:32 WIB,Budaya & Fakta Unik,Tari Kecak,cohere/command-a-plus-05-2026,groq/openai/gpt-oss-120b,True,1,True,95,92.0,90.0,5028,5084,1312,2787,14211,130.53
+17,2026-11-15 23:37 WIB,Wisata & Destinasi (Travel),Masjid Agung Jawa Tengah dan Kota Semarang,gemini/gemini-3.5-flash,groq/openai/gpt-oss-20b,True,1,True,92,100.0,95.0,6687,5442,1732,2949,16810,138.86
+18,2026-11-15 23:39 WIB,Kuliner Nusantara,Rendang dan Sumatera Barat,gemini/gemini-3.5-flash,groq/openai/gpt-oss-20b,True,3,True,92,87.0,90.0,20307,15464,1543,2913,40227,149.93
+19,2026-11-15 23:58 WIB,Sejarah & Misteri Lokal,Taman Pintar Yogyakarta,cohere/command-a-plus-05-2026,groq/openai/gpt-oss-20b,True,3,False,90,100.0,90.0,7724,12084,1518,4083,25409,126.47
+20,2026-11-15 23:59 WIB,Budaya & Fakta Unik,Tradisi Tabuik,cohere/command-a-plus-05-2026,groq/openai/gpt-oss-120b,True,1,True,96,92.0,90.0,5225,5775,1469,3762,16231,106.13
+21,2026-11-16 02:48 WIB,Wisata & Destinasi (Travel),Masjid Menara Kudus,gemini/gemini-3.5-flash,cohere/command-a-plus-05-2026,True,3,True,95,100.0,95.0,24877,31493,1841,5637,63848,230.66
+22,2026-11-16 02:52 WIB,Kuliner Nusantara,Rawon,gemini/gemini-3.5-flash,cohere/command-a-plus-05-2026,False,3,True,95,100.0,88.0,11831,80020,1609,6896,100356,362.71
+23,2026-11-16 02:58 WIB,Sejarah & Misteri Lokal,Candi Penataran,cohere/command-a-plus-05-2026,groq/openai/gpt-oss-120b,True,2,True,95,92.0,90.0,9325,10680,1407,4288,25700,184.22
+24,2026-11-16 03:00 WIB,Budaya & Fakta Unik,Rumah Betang,cohere/command-a-plus-05-2026,groq/openai/gpt-oss-120b,True,1,True,95,100.0,90.0,4059,3443,1290,4299,13091,78.07
+25,2026-11-17 06:25 WIB,Wisata & Destinasi (Travel),Pantai Anyer,gemini/gemini-3.5-flash,cohere/command-a-plus-05-2026,True,2,True,95,100.0,94.0,9594,6270,1851,4706,22421,221.53
+26,2026-11-17 06:29 WIB,Kuliner Nusantara,Rendang,gemini/gemini-3.5-flash,cohere/command-a-plus-05-2026,True,2,True,95,100.0,90.0,10945,9036,1387,5055,26423,198.21
+27,2026-11-17 06:33 WIB,Sejarah & Misteri Lokal,Candi Muara Takus,gemini/gemini-3.5-flash,cohere/command-a-plus-05-2026,True,2,True,95,100.0,95.0,7546,4510,1290,3747,17093,219.62
+28,2026-11-17 06:37 WIB,Budaya & Fakta Unik,Badak jawa,gemini/gemini-3.5-flash,cohere/command-a-plus-05-2026,True,2,True,95,100.0,88.0,13639,14198,1581,4706,34124,389.85
+29,2026-11-18 05:22 WIB,Wisata & Destinasi (Travel),Jawa Tengah,gemini/gemini-3.5-flash,cohere/command-a-plus-05-2026,False,3,True,95,100.0,88.0,11867,14341,1783,3798,31789,228.41
+30,2026-11-18 05:26 WIB,Kuliner Nusantara,Nasi Goreng,gemini/gemini-3.5-flash,cohere/command-a-plus-05-2026,False,3,True,92,100.0,88.0,16317,23584,1922,4961,46784,291.98
+31,2026-11-18 05:31 WIB,Sejarah & Misteri Lokal,Candi Prambanan,cohere/command-a-plus-05-2026,groq/openai/gpt-oss-120b,True,1,True,95,92.0,90.0,3987,3523,1420,3408,12338,59.22
+32,2026-11-18 05:34 WIB,Budaya & Fakta Unik,Nyadran,cohere/command-a-plus-05-2026,groq/openai/gpt-oss-120b,True,2,True,95,92.0,90.0,8127,9119,1126,3050,21422,102.75
+33,2026-11-19 04:56 WIB,Wisata & Destinasi (Travel),Borobudur,cohere/command-a-plus-05-2026,groq/openai/gpt-oss-120b,True,3,True,94,92.0,90.0,14273,14964,1379,3551,34167,159.08
+34,2026-11-19 05:01 WIB,Kuliner Nusantara,Nasi Goreng,cohere/command-a-plus-05-2026,groq/openai/gpt-oss-120b,True,3,True,92,100.0,90.0,11652,12141,1825,3266,28884,148.02
+35,2026-11-19 05:10 WIB,Sejarah & Misteri Lokal,Candi Plaosan,gemini/gemini-3.5-flash,cohere/command-a-plus-05-2026,False,3,True,95,100.0,90.0,12220,12816,0,5605,30641,284.16
+36,2026-11-19 05:12 WIB,Budaya & Fakta Unik,Sedekah Laut,cohere/command-a-plus-05-2026,groq/openai/gpt-oss-120b,True,1,True,92,100.0,90.0,5693,6046,1670,3135,16544,92.4
+37,2026-11-20 05:11 WIB,Wisata & Destinasi (Travel),Kabupaten Pati,gemini/gemini-3.5-flash,cohere/command-a-plus-05-2026,True,1,True,95,100.0,92.0,6379,8135,2090,3351,19955,309.96
+38,2026-11-20 05:16 WIB,Kuliner Nusantara,Masakan Tionghoa-Indonesia,gemini/gemini-3.5-flash,cohere/command-a-plus-05-2026,True,1,True,95,100.0,85.0,6835,9483,1926,4261,22505,295.06
+39,2026-11-20 05:21 WIB,Sejarah & Misteri Lokal,Candi Dieng,gemini/gemini-3.5-flash,cohere/command-a-plus-05-2026,True,1,True,95,100.0,92.0,7075,7045,1455,11840,27415,478.26
+40,2026-11-20 05:30 WIB,Budaya & Fakta Unik,Kota Pariaman,gemini/gemini-3.5-flash,cohere/command-a-plus-05-2026,True,2,True,95,100.0,88.0,14200,14622,2162,4195,35179,360.55
+41,2026-11-21 04:50 WIB,Wisata & Destinasi (Travel),Kawah Ijen,gemini/gemini-3.5-flash,cohere/command-a-plus-05-2026,True,3,True,95,100.0,95.0,21897,19814,1791,4235,47737,221.95
+42,2026-11-21 04:54 WIB,Kuliner Nusantara,Gudeg,gemini/gemini-3.5-flash,cohere/command-a-plus-05-2026,True,1,True,95,100.0,90.0,5204,10017,1194,5173,21588,158.85
+43,2026-11-21 04:57 WIB,Sejarah & Misteri Lokal,Museum Benteng Vredeburg,cohere/command-a-plus-05-2026,groq/openai/gpt-oss-120b,True,1,True,92,100.0,90.0,4838,5039,1740,4595,16212,66.78
+44,2026-11-21 04:59 WIB,Budaya & Fakta Unik,Wae Rebo,cohere/command-a-plus-05-2026,groq/openai/gpt-oss-120b,True,2,True,96,100.0,90.0,11348,12228,1460,4799,29835,133.91
+45,2026-11-22 03:33 WIB,Wisata & Destinasi (Travel),Taman Nasional Komodo,gemini/gemini-3.5-flash,cohere/command-a-plus-05-2026,True,3,True,95,100.0,95.0,23933,22978,1410,5161,53482,353.48
+46,2026-11-22 03:39 WIB,Kuliner Nusantara,Ayam betutu,gemini/gemini-3.5-flash,cohere/command-a-plus-05-2026,True,1,True,95,100.0,88.0,5512,5748,1106,4275,16641,82.79
+47,2026-11-22 03:41 WIB,Sejarah & Misteri Lokal,Trowulan,gemini/gemini-3.5-flash,cohere/command-a-plus-05-2026,False,3,True,95,100.0,94.0,13750,10795,855,3800,29200,150.76
+48,2026-11-22 03:44 WIB,Budaya & Fakta Unik,Wayang kulit,cohere/command-a-plus-05-2026,groq/openai/gpt-oss-120b,True,1,True,96,92.0,95.0,10794,9877,4046,3647,28364,132.37
+49,2026-11-23 03:45 WIB,Wisata & Destinasi (Travel),Danau Toba,gemini/gemini-3.5-flash,cohere/command-a-plus-05-2026,True,1,True,95,100.0,95.0,5615,5329,1222,4710,16876,174.57
+50,2026-11-23 03:48 WIB,Kuliner Nusantara,Sate lilit,gemini/gemini-3.5-flash,cohere/command-a-plus-05-2026,True,1,True,95,100.0,68.0,7516,6352,1071,4418,19357,181.79
+51,2026-11-23 03:51 WIB,Sejarah & Misteri Lokal,Candi Borobudur,gemini/gemini-3.5-flash,cohere/command-a-plus-05-2026,True,1,True,95,100.0,96.0,7074,7715,1273,4359,20421,122.39
+52,2026-11-23 03:54 WIB,Budaya & Fakta Unik,Tari Kecak,gemini/gemini-3.5-flash,cohere/command-a-plus-05-2026,True,1,True,95,100.0,82.0,5941,4281,1328,4351,15901,94.68
+53,2026-11-24 08:42 WIB,Wisata & Destinasi (Travel),Taman Nasional Wakatobi,gemini/gemini-3.5-flash,cohere/command-a-plus-05-2026,True,1,True,95,100.0,95.0,3992,2117,1489,6788,14386,568.4
+54,2026-11-24 08:51 WIB,Kuliner Nusantara,Papeda,gemini/gemini-3.5-flash,cohere/command-a-plus-05-2026,True,1,True,95,100.0,92.0,6106,6223,1451,4778,18558,171.97
+55,2026-11-24 08:55 WIB,Sejarah & Misteri Lokal,Candi Penataran,gemini/gemini-3.5-flash,cohere/command-a-plus-05-2026,True,2,True,95,100.0,88.0,15040,13909,2350,4501,35800,282.32
+56,2026-11-24 09:00 WIB,Budaya & Fakta Unik,Rumah Betang,gemini/gemini-3.5-flash,cohere/command-a-plus-05-2026,True,3,True,95,100.0,92.0,23380,20307,1723,5034,50444,286.94
+57,2026-11-25 06:30 WIB,Wisata & Destinasi (Travel),Kepulauan Raja Ampat,gemini/gemini-3.5-flash,cohere/command-a-plus-05-2026,True,2,True,95,100.0,94.0,12067,12037,1235,4889,30228,254.31
+58,2026-11-25 06:35 WIB,Kuliner Nusantara,Rendang,gemini/gemini-3.5-flash,cohere/command-a-plus-05-2026,True,1,True,95,100.0,95.0,6280,5289,1708,3854,17131,87.79
+59,2026-11-25 06:37 WIB,Sejarah & Misteri Lokal,Candi Muaro Jambi,gemini/gemini-3.5-flash,cohere/command-a-plus-05-2026,True,2,True,95,100.0,95.0,7605,6284,1371,4306,19566,94.65
+60,2026-11-25 06:39 WIB,Budaya & Fakta Unik,Tabuik,gemini/gemini-3.5-flash,cohere/command-a-plus-05-2026,True,1,True,95,100.0,90.0,6517,4639,2469,4710,18335,104.43
+61,2026-11-26 06:07 WIB,Wisata & Destinasi (Travel),Masjid Agung Jawa Tengah,gemini/gemini-3.5-flash,cohere/command-a-plus-05-2026,True,3,True,95,100.0,90.0,12434,15917,1814,6861,37026,357.62

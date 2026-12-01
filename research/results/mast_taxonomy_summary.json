@@ -1,0 +1,274 @@
+{
+  "production_mast": {
+    "total_articles": 60,
+    "clean_iter1_pass": 30,
+    "revised_eventually_passed": 24,
+    "fact_check_failed_max_retries": 6,
+    "multi_revision_overhead_pct": 50.0,
+    "max_retry_exhaustion_pct": 28.33,
+    "cohere_involved_in_failures": 6,
+    "gate_bypass_published_despite_fc_fail": 6,
+    "extreme_token_bloat_ge_35k": 14,
+    "peak_tokens": 100356,
+    "mean_tokens": 27441.6,
+    "mean_latency_s": 190.5,
+    "mast_categories_counts": {
+      "MAST-StepBudget/Max-Retry Escalation (rev=3)": 17,
+      "MAST-Model Heterogeneity Looping (Cohere pair fail)": 6,
+      "MAST-Gate Bypass (FC Fail -> Final Check >=92 Pass)": 6,
+      "MAST-Token Bloat (>=35k tokens/article)": 14
+    }
+  },
+  "experimental_mast": {
+    "retrieval_induced_false_refusal": {
+      "B1": {
+        "count": 57,
+        "total_in_domain": 230,
+        "pct": 24.78
+      },
+      "B2": {
+        "count": 1,
+        "total_in_domain": 230,
+        "pct": 0.43
+      },
+      "S3-Prose": {
+        "count": 1,
+        "total_in_domain": 230,
+        "pct": 0.43
+      },
+      "S3-Surgical": {
+        "count": 2,
+        "total_in_domain": 230,
+        "pct": 0.87
+      }
+    },
+    "acv_surgical_exit_breakdown": {
+      "total": 250,
+      "passed": 232,
+      "max_retry_failed": 18,
+      "near_miss_vap_ge_090_monotonic": 14,
+      "late_stage_regression_vap_drop": 4,
+      "low_initial_vap_lt_090": 0
+    },
+    "rewrite_faithfulness_regression": {
+      "S3-Prose": {
+        "n": 250,
+        "improved_count": 30,
+        "regressed_faithfulness_count": 14,
+        "regressed_faithfulness_pct": 5.6
+      },
+      "S3-Surgical": {
+        "n": 250,
+        "improved_count": 40,
+        "regressed_faithfulness_count": 28,
+        "regressed_faithfulness_pct": 11.2
+      },
+      "B3": {
+        "n": 80,
+        "improved_count": 19,
+        "regressed_faithfulness_count": 26,
+        "regressed_faithfulness_pct": 32.5
+      },
+      "S2": {
+        "n": 80,
+        "improved_count": 6,
+        "regressed_faithfulness_count": 5,
+        "regressed_faithfulness_pct": 6.25
+      }
+    },
+    "cross_model_verification_failure_modes": [
+      {
+        "writer": "gemini-3.5-flash-lite",
+        "reviewer": "gemini-3.5-flash-lite",
+        "n": 40,
+        "pass_rate_pct": 92.5,
+        "mean_tokens": 15470.3,
+        "mean_revisions": 1.43
+      },
+      {
+        "writer": "gemini-3.5-flash-lite",
+        "reviewer": "gpt-oss-120b",
+        "n": 40,
+        "pass_rate_pct": 92.5,
+        "mean_tokens": 14938.6,
+        "mean_revisions": 1.38
+      },
+      {
+        "writer": "gemini-3.5-flash-lite",
+        "reviewer": "qwen3.8-flash",
+        "n": 40,
+        "pass_rate_pct": 82.5,
+        "mean_tokens": 19153.9,
+        "mean_revisions": 1.85
+      },
+      {
+        "writer": "gpt-oss-120b",
+        "reviewer": "gemini-3.5-flash-lite",
+        "n": 40,
+        "pass_rate_pct": 35.0,
+        "mean_tokens": 30008.4,
+        "mean_revisions": 2.65
+      },
+      {
+        "writer": "gpt-oss-120b",
+        "reviewer": "gpt-oss-120b",
+        "n": 40,
+        "pass_rate_pct": 47.5,
+        "mean_tokens": 27935.2,
+        "mean_revisions": 2.42
+      },
+      {
+        "writer": "gpt-oss-120b",
+        "reviewer": "qwen3.8-flash",
+        "n": 40,
+        "pass_rate_pct": 25.0,
+        "mean_tokens": 31416.8,
+        "mean_revisions": 2.7
+      },
+      {
+        "writer": "qwen3.8-flash",
+        "reviewer": "gemini-3.5-flash-lite",
+        "n": 40,
+        "pass_rate_pct": 65.0,
+        "mean_tokens": 24217.2,
+        "mean_revisions": 2.2
+      },
+      {
+        "writer": "qwen3.8-flash",
+        "reviewer": "gpt-oss-120b",
+        "n": 40,
+        "pass_rate_pct": 85.0,
+        "mean_tokens": 17303.9,
+        "mean_revisions": 1.52
+      },
+      {
+        "writer": "qwen3.8-flash",
+        "reviewer": "qwen3.8-flash",
+        "n": 40,
+        "pass_rate_pct": 57.5,
+        "mean_tokens": 24559.9,
+        "mean_revisions": 2.25
+      }
+    ]
+  },
+  "three_judge_triangulation": {
+    "gpt62sol_summary_n60": {
+      "B1": {
+        "faithfulness_final": 0.8933,
+        "answer_relevance": 0.8107
+      },
+      "B2": {
+        "faithfulness_final": 0.8625,
+        "answer_relevance": 0.934
+      },
+      "S3-Prose": {
+        "faithfulness_final": 0.872,
+        "answer_relevance": 0.906
+      },
+      "S3-Surgical": {
+        "faithfulness_final": 0.9263,
+        "answer_relevance": 0.8593
+      }
+    },
+    "gpt6luna_vs_gpt62sol_all60": {
+      "n": 60,
+      "pearson_r": 0.7188,
+      "pearson_p": 1.0001e-10,
+      "spearman_rho": 0.7294,
+      "spearman_p": 3.859e-11,
+      "mae": 0.0534
+    },
+    "gpt6luna_vs_gpt62sol_non_ooc": {
+      "n": 52,
+      "pearson_r": 0.5346,
+      "pearson_p": 4.4568e-05,
+      "spearman_rho": 0.5878,
+      "spearman_p": 4.6143e-06,
+      "mae": 0.0616
+    },
+    "gpt62sol_vs_mdeberta_nli_non_ooc": {
+      "n": 52,
+      "pearson_r": 0.2972,
+      "pearson_p": 0.03241,
+      "spearman_rho": 0.2234,
+      "spearman_p": 0.11144,
+      "mae": 0.5098
+    },
+    "tier1_gpt6luna_vs_mdeberta_nli_all": {
+      "n": 1000,
+      "pearson_r": 0.5568,
+      "pearson_p": 1.6578e-82,
+      "spearman_rho": 0.5054,
+      "spearman_p": 6.1264e-66,
+      "mae": 0.362
+    },
+    "tier1_gpt6luna_vs_mdeberta_nli_non_ooc": {
+      "n": 920,
+      "pearson_r": 0.4241,
+      "pearson_p": 1.8411e-41,
+      "spearman_rho": 0.3692,
+      "spearman_p": 4.4059e-31,
+      "mae": 0.3929
+    },
+    "tier2_gpt6luna_vs_mdeberta_nli_rag_non_ooc": {
+      "n": 140,
+      "pearson_r": 0.0931,
+      "pearson_p": 0.27377,
+      "spearman_rho": 0.068,
+      "spearman_p": 0.4244,
+      "mae": 0.4505
+    }
+  },
+  "openai_batch_audit": {
+    "batches": {
+      "cal60_gpt62sol": {
+        "exists": true,
+        "model": "gpt-6.2-sol",
+        "requests": 104,
+        "http_errors": 0,
+        "json_parse_errors": 0,
+        "parse_error_rate_pct": 0.0,
+        "input_tokens": 246192,
+        "output_tokens": 190433,
+        "usd_cost": 0.504
+      },
+      "tier1_gpt6luna": {
+        "exists": true,
+        "model": "gpt-6-luna",
+        "requests": 1834,
+        "http_errors": 0,
+        "json_parse_errors": 0,
+        "parse_error_rate_pct": 0.0,
+        "input_tokens": 4249646,
+        "output_tokens": 3783989,
+        "usd_cost": 1.1585
+      },
+      "tier2_gpt6luna": {
+        "exists": true,
+        "model": "gpt-6-luna",
+        "requests": 406,
+        "http_errors": 0,
+        "json_parse_errors": 0,
+        "parse_error_rate_pct": 0.0,
+        "input_tokens": 905964,
+        "output_tokens": 770477,
+        "usd_cost": 0.2379
+      },
+      "crossmodel_gpt6luna": {
+        "exists": true,
+        "model": "gpt-6-luna-sync",
+        "requests": 625,
+        "http_errors": 0,
+        "json_parse_errors": 0,
+        "parse_error_rate_pct": 0.0,
+        "input_tokens": 1475755,
+        "output_tokens": 595867,
+        "usd_cost": 0.4455
+      }
+    },
+    "total_requests": 2969,
+    "total_errors": 0,
+    "overall_error_rate_pct": 0.0,
+    "total_usd_cost": 2.3459
+  }
+}
