@@ -568,9 +568,172 @@ def fig8_mast_and_3judge_calibration(
     print(f"Saved {out_p}")
 
 
+def fig9_genre_subtopic_purity(
+    matrix_csv: str = os.path.join(RESULTS_DIR, "genre_subtopic_matrix.csv"),
+    summary_json: str = os.path.join(RESULTS_DIR, "genre_purity_summary.json"),
+) -> None:
+    if not (os.path.isfile(matrix_csv) and os.path.isfile(summary_json)):
+        return
+    dm = pd.read_csv(matrix_csv).set_index("official_genre")
+    pct_cols = ["pct_Wisata", "pct_Kuliner", "pct_Sejarah", "pct_Budaya"]
+    mat = dm[pct_cols].copy()
+    mat.columns = ["Wisata", "Kuliner", "Sejarah", "Budaya"]
+    js = json.load(open(summary_json, encoding="utf-8"))
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.8, 5.2))
+    sns.heatmap(mat, annot=True, fmt=".1f", cmap="YlGnBu", cbar_kws={"label": "Paragraph Share (%)"}, ax=ax1, linewidths=0.8)
+    ax1.set_title(f"Genre x Sub-Topic Purity Matrix (N={js['total_paragraphs_evaluated']} Paras)")
+    ax1.set_xlabel("Detected Sub-Topic Theme")
+    ax1.set_ylabel("Assigned Official Genre")
+
+    genres = list(js["by_genre"].keys())
+    match_rates = [js["by_genre"][g]["primary_theme_match_rate"] * 100 for g in genres]
+    overlap_rates = [js["by_genre"][g]["multi_theme_overlap_rate"] * 100 for g in genres]
+    x = np.arange(len(genres))
+    w = 0.36
+    b1 = ax2.bar(x - w / 2, match_rates, w, label="Primary Theme Match (%)", color="#16A085")
+    b2 = ax2.bar(x + w / 2, overlap_rates, w, label="Multi-Theme Overlap (%)", color="#E67E22")
+    for b in (*b1, *b2):
+        h = b.get_height()
+        ax2.text(b.get_x() + b.get_width() / 2, h + 1.5, f"{h:.1f}%", ha="center", va="bottom", fontsize=8.5, fontweight="bold")
+    ax2.set_xticks(x)
+    ax2.set_xticklabels(genres)
+    ax2.set_ylim(0, 118)
+    ax2.set_ylabel("Percentage of Articles (%)")
+    ax2.set_title("Primary Genre Adherence vs Cross-Theme Overlap")
+    ax2.legend(loc="upper right", fontsize=8.5, frameon=True)
+    ax2.grid(axis="y", linestyle="--", alpha=0.35)
+    sns.despine(ax=ax2)
+
+    plt.tight_layout()
+    out_p = os.path.join(FIG_DIR, "fig9_genre_subtopic_purity_heatmap.png")
+    fig.savefig(out_p)
+    plt.close(fig)
+    print(f"Saved {out_p}")
+
+
+def fig10_4backbone_and_indonli(
+    bench_json: str = os.path.join(RESULTS_DIR, "verifier_benchmark_results.json"),
+    indonli_json: str = os.path.join(RESULTS_DIR, "indonli_generalization.json"),
+) -> None:
+    if not os.path.isfile(bench_json):
+        return
+    jb = json.load(open(bench_json, encoding="utf-8"))
+    models_order = [m for m in ["zeroshot_mdeberta_xnli", "indobert_base", "indobert_large", "xlmr_base", "mdeberta_v3_base"] if m in jb["models"]]
+    labels_map = {
+        "zeroshot_mdeberta_xnli": "Zero-Shot\nmDeBERTa-XNLI",
+        "indobert_base": "IndoBERT-base\n(Trained)",
+        "indobert_large": "IndoBERT-large\n(Trained)",
+        "xlmr_base": "XLM-R-base\n(Trained)",
+        "mdeberta_v3_base": "mDeBERTa-v3\n(Trained)",
+    }
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.5, 5.4))
+    bin_f1 = [jb["models"][m]["binary_macro_f1"] * 100 for m in models_order]
+    cols = ["#7F8C8D" if m.startswith("zeroshot") else "#2E86C1" for m in models_order]
+    bars = ax1.bar([labels_map[m] for m in models_order], bin_f1, color=cols, edgecolor="white")
+    for b, m in zip(bars, models_order):
+        v = b.get_height()
+        extra = ""
+        if "4class_macro_f1" in jb["models"][m]:
+            extra = f"\n(4c:{jb['models'][m]['4class_macro_f1']*100:.1f}%)"
+        ax1.text(b.get_x() + b.get_width() / 2, v + 1.2, f"{v:.1f}%{extra}", ha="center", va="bottom", fontsize=8.3, fontweight="bold")
+    ax1.set_ylim(0, 112)
+    ax1.set_ylabel("Macro-F1 Score (%)")
+    ax1.set_title(f"Held-Out NusantaraClaim-16K Test (N={jb['n_test']})")
+    ax1.grid(axis="y", linestyle="--", alpha=0.35)
+    sns.despine(ax=ax1)
+
+    if os.path.isfile(indonli_json):
+        ji = json.load(open(indonli_json, encoding="utf-8"))
+        splits = [sp for sp in ("test_lay", "test_expert") if sp in ji]
+        if splits:
+            x = np.arange(len(models_order))
+            w = 0.36
+            for i_sp, sp in enumerate(splits):
+                vals = [ji[sp]["models"][m]["3class_macro_f1"] * 100 for m in models_order]
+                offset = -w / 2 if i_sp == 0 else w / 2
+                col = "#16A085" if i_sp == 0 else "#8E44AD"
+                bs = ax2.bar(x + offset, vals, w, label=f"IndoNLI {sp}", color=col)
+                for b in bs:
+                    h = b.get_height()
+                    ax2.text(b.get_x() + b.get_width() / 2, h + 1.0, f"{h:.1f}%", ha="center", va="bottom", fontsize=8.0, fontweight="bold")
+            ax2.set_xticks(x)
+            ax2.set_xticklabels([labels_map[m] for m in models_order])
+            ax2.set_ylim(0, 108)
+            ax2.set_ylabel("3-Class Macro-F1 (%)")
+            ax2.set_title("External Zero-Shot Transfer: IndoNLI (EMNLP 2021)")
+            ax2.legend(loc="upper right", fontsize=8.5, frameon=True)
+            ax2.grid(axis="y", linestyle="--", alpha=0.35)
+            sns.despine(ax=ax2)
+
+    plt.tight_layout()
+    out_p = os.path.join(FIG_DIR, "fig10_4backbone_and_indonli_comparison.png")
+    fig.savefig(out_p)
+    plt.close(fig)
+    print(f"Saved {out_p}")
+
+
+def fig11_trainable_acv_comparison(
+    comp_json: str = os.path.join(RESULTS_DIR, "s3_local_comparison_summary.json"),
+) -> None:
+    if not os.path.isfile(comp_json):
+        return
+    js = json.load(open(comp_json, encoding="utf-8"))
+    arms = [a for a in ["B1", "B2", "S3-Prose", "S3-Surgical", "S3-Surgical-Local"] if a in js["arms"]]
+    disp = {
+        "B1": "B1\nDense",
+        "B2": "B2\nHybrid",
+        "S3-Prose": "S3-Prose\nHolistic",
+        "S3-Surgical": "S3-Surgical\nAPI Checker",
+        "S3-Surgical-Local": "S3-Surgical-Local\n(mDeBERTa $0)",
+    }
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.5, 5.4))
+    x = np.arange(len(arms))
+    w = 0.36
+    v1_vals = [js["arms"][a]["faithfulness_v1_mean"] for a in arms]
+    fin_vals = [js["arms"][a]["faithfulness_final_mean"] for a in arms]
+    b1 = ax1.bar(x - w / 2, v1_vals, w, label="Initial Draft (v1)", color="#7F8C8D")
+    b2 = ax1.bar(x + w / 2, fin_vals, w, label="Final Draft (Post-Verification)", color="#16A085")
+    for b in (*b1, *b2):
+        h = b.get_height()
+        ax1.text(b.get_x() + b.get_width() / 2, h + 0.012, f"{h:.3f}", ha="center", va="bottom", fontsize=8.0, fontweight="bold")
+    ax1.set_xticks(x)
+    ax1.set_xticklabels([disp[a] for a in arms], fontsize=8.8)
+    ax1.set_ylim(0.55, 1.07)
+    ax1.set_ylabel("Faithfulness Score (gpt-6-luna)")
+    ax1.set_title(f"Trainable ACV-RAG on Held-Out Test Topics (N={js['n_heldout_topics']})")
+    ax1.legend(loc="upper left", fontsize=8.5, frameon=True)
+    ax1.grid(axis="y", linestyle="--", alpha=0.35)
+    sns.despine(ax=ax1)
+
+    # Right: Checker/Reviewer API Token Overhead vs Final Faithfulness
+    rev_toks = [js["arms"][a]["reviewer_decomposer_tokens_mean"] for a in arms]
+    cols = ["#5B8DB8", "#2E86C1", "#9B59B6", "#E67E22", "#16A085"]
+    for a, rt, fv, col in zip(arms, rev_toks, fin_vals, cols):
+        ax2.scatter(rt, fv, s=180 if "Local" in a else 120, color=col, edgecolor="black", zorder=5)
+        offset_y = -0.022 if a == "B1" else 0.012
+        ax2.text(rt + 150, fv + offset_y, f"{a}\n({fv:.4f}, {rt:.0f} rev tok)", fontsize=8.0, fontweight="bold" if "Local" in a else "normal")
+    ax2.set_xlim(-600, max(rev_toks) * 1.32)
+    ax2.set_ylim(0.70, 1.02)
+    ax2.set_xlabel("Mean Reviewer/Decomposer API Tokens ($0 Local Checker Cuts 100% Verification API)")
+    ax2.set_ylabel("Final Faithfulness Score")
+    ax2.set_title("Verification API Tokens vs Faithfulness (Held-Out Test)")
+    ax2.grid(True, linestyle="--", alpha=0.35)
+    sns.despine(ax=ax2)
+
+    plt.tight_layout()
+    out_p = os.path.join(FIG_DIR, "fig11_trainable_acv_comparison.png")
+    fig.savefig(out_p)
+    plt.close(fig)
+    print(f"Saved {out_p}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generate all 300-DPI Paper 1 & Dospem presentation charts.")
-    parser.parse_args()
+    parser.add_argument("--v3", action="store_true", help="Also generate v3.0 charts (fig9, fig10, fig11)")
+    args = parser.parse_args()
     os.makedirs(FIG_DIR, exist_ok=True)
     fig1_benchmark_strata_pie()
     fig2_retrieval_baselines()
@@ -580,6 +743,10 @@ def main() -> None:
     fig6_cross_model_heatmap()
     fig7_injection_and_mast()
     fig8_mast_and_3judge_calibration()
+    if args.v3:
+        fig9_genre_subtopic_purity()
+        fig10_4backbone_and_indonli()
+        fig11_trainable_acv_comparison()
     print(f"All available charts generated inside {FIG_DIR}")
 
 

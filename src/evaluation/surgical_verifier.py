@@ -171,6 +171,120 @@ def verify_claims_asymmetric(
     return all_verdicts, total_tokens
 
 
+_LOCAL_STATUS_REASONS = {
+    0: "Didukung oleh konteks sumber.",
+    1: "Detail tidak ditemukan di konteks sumber; hapus klaim spekulatif atau ganti dengan fakta dari sumber.",
+    2: "Bertentangan langsung dengan fakta di konteks sumber; koreksi entitas, lokasi, atau angka agar cocok dengan sumber.",
+    3: "Over-generalisasi budaya/wilayah Nusantara; persempit atribusi sesuai suku/daerah spesifik di sumber.",
+}
+_LOCAL_LABELS = ["SUPPORTED", "UNSUPPORTED", "CONTRADICTED", "CULTURAL_OVERGEN"]
+
+
+class LocalClaimVerifier:
+    """Wrapper around a fine-tuned 4-class encoder verifier for $0 API checking inside ACV-RAG."""
+
+    def __init__(self, checkpoint_dir: str) -> None:
+        import json as _json
+        import os as _os
+        import torch
+        from transformers import AutoModelForSequenceClassification, AutoTokenizer
+
+        self.checkpoint_dir = checkpoint_dir
+        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        self.use_bf16 = self.device.type == "cuda"
+        self.temperature = 1.0
+        ts_path = _os.path.join(checkpoint_dir, "training_summary.json")
+        if _os.path.exists(ts_path):
+            self.temperature = float(_json.load(open(ts_path, encoding="utf-8")).get("temperature_scaling_T", 1.0))
+
+        self.tokenizer = AutoTokenizer.from_pretrained(checkpoint_dir, use_fast=True)
+        self.model = AutoModelForSequenceClassification.from_pretrained(checkpoint_dir, use_kernels=False, dtype=torch.float32).to(self.device)
+        self.model.eval()
+
+    def predict_batch(self, claims: List[str], evidences: List[str], batch_size: int = 32) -> List[int]:
+        import torch
+
+        preds: List[int] = []
+        with torch.no_grad():
+            for i in range(0, len(claims), batch_size):
+                enc = self.tokenizer(
+                    claims[i : i + batch_size],
+                    evidences[i : i + batch_size],
+                    padding=True,
+                    truncation="only_second",
+                    max_length=512,
+                    return_tensors="pt",
+                )
+                enc = {k: v.to(self.device) for k, v in enc.items()}
+                with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=self.use_bf16):
+                    logits = self.model(**enc).logits.float().cpu() / self.temperature
+                preds.extend(logits.argmax(dim=-1).tolist())
+        return preds
+
+
+def _split_context_source_blocks(context: str) -> Dict[int, str]:
+    """Extracts indexed `[SUMBER i]` blocks from formatted RAG context."""
+    blocks: Dict[int, str] = {}
+    matches = list(re.finditer(r"\[SUMBER\s+(\d+)\]", context or ""))
+    if not matches:
+        blocks[1] = (context or "")[:1650]
+        return blocks
+    for idx, m in enumerate(matches):
+        sid = int(m.group(1))
+        end = matches[idx + 1].start() if idx + 1 < len(matches) else len(context)
+        blocks[sid] = context[m.start() : end].strip()
+    return blocks
+
+
+def _select_evidence_for_claim(claim: Dict[str, Any], source_blocks: Dict[int, str], max_chars: int = 1650) -> str:
+    """Selects cited `[SUMBER i]` blocks + highest lexical-overlap blocks within 512-token limit."""
+    cited_ids = [int(x) for x in (claim.get("cited_source_ids") or []) if str(x).isdigit()]
+    c_tokens = set(re.findall(r"[a-z0-9]+", (claim.get("claim_text") or "").lower()))
+
+    scored: List[Tuple[float, int, str]] = []
+    for sid, txt in source_blocks.items():
+        b_tokens = set(re.findall(r"[a-z0-9]+", txt.lower()))
+        overlap = len(c_tokens & b_tokens) / max(1, len(c_tokens))
+        boost = 2.0 if sid in cited_ids else 0.0
+        scored.append((boost + overlap, sid, txt))
+    scored.sort(key=lambda x: -x[0])
+
+    parts: List[str] = []
+    used = 0
+    for _, _, txt in scored[:3]:
+        if used + len(txt) > max_chars and parts:
+            break
+        parts.append(txt[: max(250, max_chars - used)])
+        used += len(txt) + 2
+    return "\n\n".join(parts)[:max_chars]
+
+
+def verify_claims_asymmetric_local(
+    context: str,
+    claims: List[Dict[str, Any]],
+    local_verifier: LocalClaimVerifier,
+) -> Tuple[List[Dict[str, Any]], int]:
+    """Runs trained 4-class local claim verifier ($0 API cost) in total isolation from full prose."""
+    verifiable = [c for c in claims if str(c.get("claim_type", "")).upper() == "VERIFIABLE_FACTUAL"]
+    if not verifiable:
+        return [], 0
+    source_blocks = _split_context_source_blocks(context)
+    claim_texts = [str(c.get("claim_text", "")) for c in verifiable]
+    ev_texts = [_select_evidence_for_claim(c, source_blocks) for c in verifiable]
+    pred_ids = local_verifier.predict_batch(claim_texts, ev_texts)
+
+    verdicts: List[Dict[str, Any]] = []
+    for c, pid in zip(verifiable, pred_ids):
+        st = _LOCAL_LABELS[pid] if 0 <= pid < len(_LOCAL_LABELS) else "UNSUPPORTED"
+        verdicts.append({
+            "claim_id": c["claim_id"],
+            "status": st,
+            "citation_valid": (st == "SUPPORTED"),
+            "reason": _LOCAL_STATUS_REASONS.get(pid, ""),
+        })
+    return verdicts, 0
+
+
 def compute_acv_metrics_from_verdicts(
     claims: List[Dict[str, Any]],
     verdicts: List[Dict[str, Any]],
@@ -399,6 +513,7 @@ def run_acv_rag_pipeline(
     checker_llm: Any,
     decomposer_llm: Optional[Any] = None,
     max_retries: int = 3,
+    local_verifier: Optional[LocalClaimVerifier] = None,
 ) -> Dict[str, Any]:
     """
     Executes the full ACV-RAG (`S3-Surgical`) verification & surgical patching loop.
@@ -463,8 +578,12 @@ def run_acv_rag_pipeline(
             print(f"   [ACV-RAG] Iterasi {attempt}/{max_retries}: Decomposing claims...", flush=True)
             claims, d_tok = decompose_claims(current_draft, decomp_llm)
             decomposer_tokens += d_tok
-            print(f"   [ACV-RAG] Iterasi {attempt}/{max_retries}: Verifying {len(claims)} claims asymmetrically...", flush=True)
-            verdicts, c_tok = verify_claims_asymmetric(topic, context, claims, checker_llm)
+            if local_verifier is not None:
+                print(f"   [ACV-RAG] Iterasi {attempt}/{max_retries}: Verifying {len(claims)} claims via local 4-class verifier ($0)...", flush=True)
+                verdicts, c_tok = verify_claims_asymmetric_local(context, claims, local_verifier)
+            else:
+                print(f"   [ACV-RAG] Iterasi {attempt}/{max_retries}: Verifying {len(claims)} claims asymmetrically...", flush=True)
+                verdicts, c_tok = verify_claims_asymmetric(topic, context, claims, checker_llm)
             checker_tokens += c_tok
         else:
             # Reuse verified claims & verdicts for byte-identical locked paragraphs; verify only patched paragraphs
@@ -499,12 +618,20 @@ def run_acv_rag_pipeline(
                 mod_mapped.append(mc_copy)
                 claims.append(mc_copy)
                 next_cid += 1
-            print(f"   [ACV-RAG] Iterasi {attempt}/{max_retries}: Verifying {len(mod_mapped)} patched claims asymmetrically...", flush=True)
-            mod_verdicts, c_tok = verify_claims_asymmetric(topic, context, mod_mapped, checker_llm)
+            if local_verifier is not None:
+                print(f"   [ACV-RAG] Iterasi {attempt}/{max_retries}: Verifying {len(mod_mapped)} patched claims via local verifier ($0)...", flush=True)
+                mod_verdicts, c_tok = verify_claims_asymmetric_local(context, mod_mapped, local_verifier)
+            else:
+                print(f"   [ACV-RAG] Iterasi {attempt}/{max_retries}: Verifying {len(mod_mapped)} patched claims asymmetrically...", flush=True)
+                mod_verdicts, c_tok = verify_claims_asymmetric(topic, context, mod_mapped, checker_llm)
             checker_tokens += c_tok
             verdicts.extend(mod_verdicts)
 
         metrics = compute_acv_metrics_from_verdicts(claims, verdicts)
+        # Merge deterministic $0 Footer URL Guard into failed verdicts
+        url_issues = validate_footer_urls(current_draft, context)
+        if url_issues:
+            metrics["failed_verdicts"].extend(url_issues)
 
         if attempt == 1:
             claims_v1 = claims

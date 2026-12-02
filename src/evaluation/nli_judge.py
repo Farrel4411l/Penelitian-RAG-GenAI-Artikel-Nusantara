@@ -28,6 +28,7 @@ class LocalNLIJudge:
         self.model_name = model_name
         self._tokenizer = None
         self._model = None
+        self._device = "cpu"
         self._entail_idx = 0
         self._contra_idx = 2
 
@@ -37,8 +38,12 @@ class LocalNLIJudge:
         import torch
         from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
+        self._device = "cuda" if torch.cuda.is_available() else "cpu"
         self._tokenizer = AutoTokenizer.from_pretrained(self.model_name)
-        self._model = AutoModelForSequenceClassification.from_pretrained(self.model_name)
+        self._model = AutoModelForSequenceClassification.from_pretrained(
+            self.model_name, use_kernels=False
+        )
+        self._model.to(self._device)
         self._model.eval()
 
         id2label = getattr(self._model.config, "id2label", {})
@@ -52,7 +57,7 @@ class LocalNLIJudge:
     def score_pairs_batch(
         self, pairs: List[tuple[str, str]], batch_size: int = 12, max_length: int = 224
     ) -> List[Dict[str, float]]:
-        """Batched NLI scoring for throughput on CPU across focused evidence windows."""
+        """Batched NLI scoring for throughput across focused evidence windows."""
         import torch
 
         self._load()
@@ -68,7 +73,7 @@ class LocalNLIJudge:
                 padding=True,
                 max_length=max_length,
                 return_tensors="pt",
-            )
+            ).to(self._device)
             with torch.no_grad():
                 logits = self._model(**inputs).logits
                 probs = torch.softmax(logits, dim=-1).tolist()

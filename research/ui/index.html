@@ -237,11 +237,11 @@
       <div class="row-between">
         <div style="flex: 1 1 580px;">
           <div class="badges">
-            <span class="pill primary">Interactive Thesis Walkthrough</span>
+            <span class="pill primary">Interactive Thesis Walkthrough v3.0</span>
             <span class="pill success">Branch: research (Zero-Touch Production)</span>
-            <span class="pill warning">Fase 0–4 Selesai &bull; Gate Human Eval Aktif</span>
+            <span class="pill warning">Fase 0–7B v3.0 Selesai &bull; Gate Human Eval 3-Task Aktif</span>
           </div>
-          <h1>Alur Kerja Riset <span style="color:var(--primary)">ACV-RAG</span> &amp; Benchmark <span style="color:var(--chart-2)">NusantaraFact-250</span></h1>
+          <h1>Alur Kerja Riset <span style="color:var(--primary)">Trainable ACV-RAG</span>, <span style="color:var(--chart-2)">NusantaraFact-250</span> &amp; <span style="color:var(--chart-3)">NusantaraClaim-16K</span></h1>
           <div class="muted">
             <em>Atomic Claim-Level Asymmetric Cross-Model Verification &amp; Surgical Paragraph Repair</em> untuk artikel faktual bahasa Indonesia — dirancang ringkas untuk diskusi cepat bersama Dosen Pembimbing.
           </div>
@@ -272,9 +272,9 @@
           <div class="muted">Regresi revisi 0.93% (vs 31.1% Prose / 32.5% B3); 93.87% paragraf terkunci.</div>
         </div>
         <div class="subcard">
-          <div class="muted">4. Biaya &amp; Validasi Manusia</div>
-          <div class="kpi-val" style="color:var(--chart-5)">$2.39 <span style="font-size:13px; color:var(--muted)">/ $5.00</span></div>
-          <div class="muted">2.969 req OpenAI (0% error) + mDeBERTa lokal. 240+24 Human Eval siap.</div>
+          <div class="muted">4. Trainable ACV v3.0 (N=36 Held-Out)</div>
+          <div class="kpi-val" style="color:var(--chart-5)">0.9444 <span style="font-size:13px; color:var(--success)">$0 Checker API</span></div>
+          <div class="muted">mDeBERTa-v3 16K (4c-F1 0.8070) unggul +8.77 pp vs S3-API (p=0.00028).</div>
         </div>
       </div>
 
@@ -287,7 +287,7 @@
       <button class="btn" data-tab="acv">2. Cara Kerja ACV-RAG (Simulasi Nyata)</button>
       <button class="btn" data-tab="lab">3. Lab Eksperimen &amp; Statistik</button>
       <button class="btn" data-tab="audit">4. Audit Masalah Nyata (MAST &amp; Injeksi)</button>
-      <button class="btn" data-tab="figures">5. Galeri 8 Grafik 300 DPI</button>
+      <button class="btn" data-tab="figures">5. Galeri 11 Grafik 300 DPI</button>
       <button class="btn" data-tab="dospem">6. Paket Dospem &amp; Tanya-Jawab</button>
     </nav>
 
@@ -369,6 +369,7 @@
             <button class="btn sm soft" data-lab="tier2">Ablasi 7-Arm (N=80)</button>
             <button class="btn sm soft" data-lab="matrix">Heatmap 3&times;3 Cross-Model</button>
             <button class="btn sm soft" data-lab="judges">3-Judge &amp; Audit Biaya</button>
+            <button class="btn sm soft" data-lab="v3">v3.0: Dataset 16K &amp; 4-Backbone</button>
           </div>
         </div>
         <div id="labContent"></div>
@@ -409,8 +410,8 @@
       <div class="card">
         <div class="row-between" style="margin-bottom:14px;">
           <div>
-            <h2>Galeri 8 Grafik Riset 300 DPI (Klik gambar untuk memperbesar)</h2>
-            <div class="muted">Dimuat langsung dari folder <span class="mono">../results/figures/</span> — siap dipakai saat presentasi layar penuh ke Dospem.</div>
+            <h2>Galeri 11 Grafik Riset 300 DPI (Klik gambar untuk memperbesar)</h2>
+            <div class="muted">Dimuat langsung dari folder <span class="mono">../results/figures/</span> — mencakup 8 grafik Fase 1–4 + 3 grafik Pivot v3.0.</div>
           </div>
           <span class="pill primary">300 DPI Publication Ready</span>
         </div>
@@ -470,8 +471,8 @@
         { id: "f1", num: "Fase 1", name: "NusantaraFact-250 & Korpus", status: "Selesai", badge: "100% Gate Korpus", problem: "Wikipedia live berubah terus; benchmark Inggris tidak menangkap konteks budaya/kuliner Nusantara.", process: "Menyusun 250 topik terstratifikasi + korpus beku Wikipedia ID.", output: "research/benchmark_250.json + frozen_corpus_250.jsonl (100% in-domain >= 2 sumber).", dospemPoint: "Benchmark terstratifikasi termasuk Counterfactual & Out-of-Context." },
         { id: "f2", num: "Fase 2", name: "Arsitektur ACV-RAG", status: "Selesai", badge: "Algoritma Novelty", problem: "Reviewer prosa gagal menangkap entity swap & merusak paragraf bersih (31-32.5% regresi).", process: "Dekomposisi klaim atomik + checker lintas-model asimetris + bedah paragraf selektif + Footer URL Guard.", output: "src/evaluation/surgical_verifier.py + retrieval_baselines.py.", dospemPoint: "Kontribusi inti: Atomic Cross-Model Verification & Zero-Regression Patching." },
         { id: "f3", num: "Fase 3", name: "Pilot N=12 Quality Gate", status: "Selesai", badge: "Perbaikan Bug Dini", problem: "Menjalankan 1.000+ API call langsung berisiko biaya terbuang bila skema meleset.", process: "Uji coba N=12 topik awal dan audit log sebelum skala penuh.", output: "Terbukti 3 perbaikan dini sebelum eksekusi Fase 4.", dospemPoint: "Disiplin rekayasa eksperimen sebelum scale-up." },
-        { id: "f4", num: "Fase 4", name: "Eksekusi Massal & Triangulasi", status: "Selesai", badge: "1.600+ Run Valid", problem: "Single judge rentan bias; butuh ablasi 7-arm, matriks 3x3, injeksi halusinasi, dan MAST audit.", process: "Tier 1 (1.000), Tier 2 7-Arm (560), Cross-Model 3x3 (360), Injection (200), MAST (60), 3 Judge (gpt-6-luna + gpt-6.2-sol + mDeBERTa NLI).", output: "8 grafik 300 DPI + uji Friedman/Holm-Wilcoxon ($2.39 OpenAI, 0% error).", dospemPoint: "Pembuktian statistik multi-sudut berstandar SINTA 1 / Q1." },
-        { id: "f5", num: "Fase 5", name: "Human Eval & Naskah IMRaD", status: "Aktif", badge: "Menunggu Rater", problem: "LLM judge perlu validasi pakar manusia agar sah secara akademik.", process: "Task A (240 klaim) & Task B (24 pasang blind) siap di Google Docs/Sheets + Apps Script Forms.", output: "Target Cohen's kappa >= 0.70, lalu finalisasi naskah.", dospemPoint: "0% data manusia difabrikasi; siap dikerjakan rater & diadjudikasi Dospem." }
+        { id: "f4", num: "Fase 4–7", name: "Eksperimen & Trainable 16K", status: "Selesai", badge: "4-Backbone + 3-Judge", problem: "Butuh ablasi 7-arm, triangulasi 3-judge, dataset latih 16K, uji IndoNLI, serta audit sub-genre.", process: "Tier 1 (1.000), 7-Arm (560), 3x3 (360), Sub-Genre Audit (228), NusantaraClaim-16K, 4 backbone RTX 4070, & S3-Surgical-Local (N=36).", output: "11 grafik 300 DPI + mDeBERTa-v3 Test F1 0.8070 + S3-Local Faithfulness 0.9444.", dospemPoint: "Pivot v3.0 Dospem (Dataset 16K + Model Lokal + Sub-Genre) tuntas 100%." },
+        { id: "f5", num: "Fase 8", name: "Human Eval 3-Task & IMRaD", status: "Aktif", badge: "Menunggu Rater", problem: "LLM judge & audit sub-genre perlu validasi pakar manusia agar sah secara akademik.", process: "Task A (420 klaim), Task B (24 pasang blind), & Task C (48 sub-genre) siap di Google Docs/Sheets + Rubric v3.0.", output: "Target Cohen's kappa >= 0.70, lalu finalisasi naskah.", dospemPoint: "0% data manusia difabrikasi; siap dikerjakan rater & diadjudikasi Dospem." }
       ],
       strata: [
         { label: "Head (Populer)", count: 100, pct: 40, color: "var(--chart-1)", desc: "Topik populer (Gunung Bromo, Kawah Ijen)" },
@@ -604,13 +605,36 @@
         { file: "../results/figures/fig5_strata_and_pareto.png", title: "Fig 5 — Performa per Stratum & Kurva Pareto Token vs Akurasi" },
         { file: "../results/figures/fig6_cross_model_heatmap.png", title: "Fig 6 — Heatmap Matriks Cross-Model 3x3 (Writer x Checker)" },
         { file: "../results/figures/fig7_injection_and_production_pie.png", title: "Fig 7 — Injeksi Halusinasi 5 Kelas & Audit Produksi" },
-        { file: "../results/figures/fig8_mast_and_3judge_calibration.png", title: "Fig 8 — Taksonomi Kegagalan MAST & Kalibrasi 3-Judge" }
+        { file: "../results/figures/fig8_mast_and_3judge_calibration.png", title: "Fig 8 — Taksonomi Kegagalan MAST & Kalibrasi 3-Judge" },
+        { file: "../results/figures/fig9_genre_subtopic_purity_heatmap.png", title: "Fig 9 — v3.0 Audit Kemurnian Sub-Genre (228 Artikel / 1.211 Paragraf)" },
+        { file: "../results/figures/fig10_4backbone_and_indonli_comparison.png", title: "Fig 10 — v3.0 Benchmark 4 Backbone Lokal & Uji Eksternal IndoNLI" },
+        { file: "../results/figures/fig11_trainable_acv_comparison.png", title: "Fig 11 — v3.0 End-to-End S3-Surgical-Local ($0 Checker API, N=36)" }
+      ],
+      v3GenrePurity: [
+        { genre: "Wisata", articles: 58, match: 94.83, purity: 83.48, overlap: 51.72, topMix: "Sejarah 11.04%" },
+        { genre: "Kuliner", articles: 56, match: 100.0, purity: 88.08, overlap: 39.29, topMix: "Budaya 7.31%" },
+        { genre: "Sejarah", articles: 57, match: 98.25, purity: 90.33, overlap: 26.32, topMix: "Wisata 6.93%" },
+        { genre: "Budaya", articles: 57, match: 89.47, purity: 79.69, overlap: 56.14, topMix: "Sejarah 16.39%" }
+      ],
+      v3Backbones: [
+        { name: "Zero-Shot mDeBERTa-XNLI", f1_4c: "-", nli_3c: "0.5826", bin_f1: "0.7217", ece: "-", ms: "15.09", indonli: "0.8094 / 0.7752", stress: "-" },
+        { name: "indobert-base-p1 (124M)", f1_4c: "0.7732", nli_3c: "0.7694", bin_f1: "0.8310", ece: "0.0402", ms: "3.42", indonli: "0.3576 / 0.3767", stress: "0.8788" },
+        { name: "xlm-roberta-base (278M)", f1_4c: "0.7794", nli_3c: "0.7797", bin_f1: "0.8360", ece: "0.0471", ms: "3.75", indonli: "0.3414 / 0.3510", stress: "0.8400" },
+        { name: "indobert-large-p1 (335M)", f1_4c: "0.7809", nli_3c: "0.7793", bin_f1: "0.8348", ece: "0.0455", ms: "9.64", indonli: "0.3296 / 0.3865", stress: "0.8673" },
+        { name: "mdeberta-v3-base (278M)", f1_4c: "0.8070", nli_3c: "0.8036", bin_f1: "0.8635", ece: "0.0474", ms: "14.81", indonli: "0.4617 / 0.4417", stress: "0.8934", best: true }
+      ],
+      v3EndToEnd: [
+        { arm: "B1 (Dense RAG)", faith: 0.7662, nli: 0.4167, rel: 0.7381, tok: 3516, pval: "p=0.000024" },
+        { arm: "B2 (Hybrid+Rerank)", faith: 0.7640, nli: 0.3222, rel: 0.8644, tok: 3532, pval: "p<1e-6" },
+        { arm: "S3-Prose", faith: 0.7845, nli: 0.3833, rel: 0.8692, tok: 9285, pval: "p=7.5e-7" },
+        { arm: "S3-Surgical (API)", faith: 0.8567, nli: 0.4944, rel: 0.8131, tok: 16916, pval: "p=0.000284" },
+        { arm: "S3-Surgical-Local ($0 Checker)", faith: 0.9444, nli: 0.6065, rel: 0.7775, tok: 20258, pval: "PROPOSED", best: true }
       ],
       qaItems: [
         { q: "Kenapa B1 Dense punya skor Faithfulness All (0.8196) lebih tinggi dari B2 Hybrid (0.7941)?", a: "Karena B1 menolak menjawab 57/230 topik in-domain (24.78% false refusal) dan diberi nilai 1.0 karena dianggap menolak jujur. Saat refusal disaring (Non-Refusal Only), B1 anjlok ke 0.7393 (terburuk), Relevance terburuk (0.6648), sedangkan S3-Surgical tetap juara 0.8467." },
         { q: "Apa bedanya S3-Surgical dengan S3-Prose dan B3 Self-RAG?", a: "S3-Prose & B3 menulis ulang esai secara menyeluruh (regresi revisi 31.1% & 32.5%). ACV-RAG membedah hanya paragraf dengan klaim bermasalah dan mengunci 93.87% paragraf lainnya (regresi 0.93%)." },
         { q: "Kenapa memakai Asymmetric Cross-Model?", a: "Pada 7-Arm (N=80), Same-Model S2 tertinggal di 0.8065 vs S3-Surgical 0.8782 (p=6e-6). Pada matriks 3x3, pasangan qwen3.8-flash x gpt-oss-120b melonjakkan pass rate 57.5% -> 85.0% sekaligus memangkas token 29.5%." },
-        { q: "Apakah hasil judge LLM tidak bias?", a: "Kita memakai 3 hakim: gpt-6-luna (N=1.000), kalibrasi gpt-6.2-sol (Cal60, r=0.7188, rho=0.7294), dan model NLI lokal mDeBERTa-v3-base (r=0.5568, p=1.7e-82), plus paket Human Eval siap rater." }
+        { q: "Kenapa skor model lokal NusantaraClaim-16K turun saat diuji di IndoNLI eksternal?", a: "Sesuai temuan MiniCheck (EMNLP 2024), model yang dilatih murni pada klaim RAG panjang multi-paragraf (3-class NLI F1 melonjak 0.5826 -> 0.8036) berbeda distribusinya dari premis 1 kalimat IndoNLI (0.4617 vs zero-shot 0.8094). Di sisi lain, S3-Surgical-Local pada 36 topik held-out justru mencapai Faithfulness tertinggi 0.9444 (+8.77 pp vs API, p=0.000284) & NLI Judge 0.6065." }
       ]
     };
 
@@ -621,8 +645,8 @@
       el("modeDospem").classList.toggle("active", state.audience === "dospem");
       el("modeTeknis").classList.toggle("active", state.audience === "teknis");
       el("audienceBanner").innerHTML = state.audience === "dospem"
-        ? "<strong>Ringkasan 2 Menit untuk Dospem:</strong> (1) Membongkar <em>50% multi-revisi, 6/6 gate bypass FC fail, &amp; 24.78% false refusal Dense</em>; (2) <strong>ACV-RAG</strong> membedah per-paragraf dengan <strong>regresi &lt; 1%</strong>; (3) Unggul signifikan (<strong>0.8782</strong>, <span class='mono'>p=1e-6</span>) pada ablasi 7-arm."
-        : "<strong>Detail Teknis Penelitian:</strong> Tier 1 <span class='mono'>N=1.000</span> (Friedman &chi;&sup2;=88.18, p=0.0) &bull; Tier 2 7-Arm <span class='mono'>N=560</span> (Friedman &chi;&sup2;=226.91, p_holm&le;0.000945) &bull; Cross-Model <span class='mono'>3&times;3 N=360</span> &bull; Injeksi <span class='mono'>N=200</span> + Post-Guard (<span class='mono'>18/18</span>) &bull; 3-Judge (<span class='mono'>r=0.7188</span> sol, <span class='mono'>r=0.5568</span> mDeBERTa).";
+        ? "<strong>Ringkasan 2 Menit untuk Dospem (v3.0):</strong> (1) Membongkar <em>50% multi-revisi, 6/6 gate bypass, &amp; 43.42% tumpang-tindih sub-genre</em>; (2) Membangun dataset latih <strong>NusantaraClaim-16K</strong> (0 topic leak) + fine-tuning 4 backbone lokal (RTX 4070); (3) <strong>S3-Surgical-Local ($0 Checker API)</strong> mencetak <strong>0.9444 Faithfulness</strong> (<span class='mono'>p=0.000284</span> vs API)."
+        : "<strong>Detail Teknis Penelitian v3.0:</strong> Tier 1 <span class='mono'>N=1.000</span> (&chi;&sup2;=88.18) &bull; 7-Arm <span class='mono'>N=560</span> (&chi;&sup2;=226.91) &bull; Sub-Genre <span class='mono'>228 art / 1.211 para</span> &bull; Dataset <span class='mono'>16.000</span> (<span class='mono'>mDeBERTa-v3</span> 4c-F1 <span class='mono'>0.8070</span>, Stress <span class='mono'>0.8934</span>) &bull; End-to-End Held-Out <span class='mono'>N=36</span> (<span class='mono'>gpt-6-luna 0.9444</span>, <span class='mono'>NLI 0.6065</span>).";
     }
 
     function renderPhases() {
@@ -820,6 +844,30 @@
             </div>
           </div>
         `;
+      } else if (state.lab === "v3") {
+        box.innerHTML = `
+          <div class="subcard" style="margin-bottom:14px;">
+            <strong>Pivot Riset v3.0: Dataset Latih NusantaraClaim-16K (4-Kelas, Topic-Disjoint) &amp; 4 Backbone Lokal (RTX 4070)</strong>
+            <div class="muted">12.000 train (166 topik) / 2.000 val (28 topik) / 2.000 held-out test (36 topik) &bull; 0% topic leakage &bull; IndoNLI &amp; End-to-End Local ACV ($0 Checker API).</div>
+          </div>
+          <div class="grid-2" style="margin-bottom:14px;">
+            <div class="subcard" style="overflow-x:auto;">
+              <div style="font-size:12px; font-weight:700; color:var(--primary); margin-bottom:6px;">BENCHMARK 4 BACKBONE LOKAL (N=2.000) &amp; UJI EKSTERNAL INDONLI</div>
+              <table>
+                <thead><tr><th>Model Verifier</th><th>4c Macro-F1</th><th>Bin F1</th><th>3c NLI</th><th>IndoNLI Lay/Exp</th><th>Stress</th><th>ms</th></tr></thead>
+                <tbody>${DATA.v3Backbones.map((m) => `<tr><td style="${m.best ? "font-weight:700;color:var(--success)" : ""}">${m.name}</td><td class="mono">${m.f1_4c}</td><td class="mono">${m.bin_f1}</td><td class="mono">${m.nli_3c}</td><td class="mono">${m.indonli}</td><td class="mono">${m.stress}</td><td class="mono">${m.ms}</td></tr>`).join("")}</tbody>
+              </table>
+            </div>
+            <div class="subcard" style="overflow-x:auto;">
+              <div style="font-size:12px; font-weight:700; color:var(--chart-2); margin-bottom:6px;">END-TO-END HELD-OUT TEST (N=36 TOPIK) &amp; AUDIT KEMURNIAN SUB-GENRE</div>
+              <table>
+                <thead><tr><th>Arm Sistem</th><th>Faithfulness</th><th>Local NLI</th><th>Rel</th><th>Token</th><th>Wilcoxon</th></tr></thead>
+                <tbody>${DATA.v3EndToEnd.map((r) => `<tr><td style="${r.best ? "font-weight:700;color:var(--success)" : ""}">${r.arm}</td><td class="mono">${r.faith.toFixed(4)}</td><td class="mono">${r.nli.toFixed(4)}</td><td class="mono">${r.rel.toFixed(2)}</td><td class="mono">${r.tok.toLocaleString("id-ID")}</td><td class="mono">${r.pval}</td></tr>`).join("")}</tbody>
+              </table>
+              <div style="font-size:11.5px; margin-top:8px;" class="muted"><strong>Sub-Genre Audit (N=228 / 1.211 paragraf):</strong> Match primer <strong>95.61%</strong>, Purity <strong>85.37%</strong>, Multi-theme overlap <strong>43.42%</strong> (Budaya 56.14% &rarr; Sejarah 16.39%; Wisata 51.72% &rarr; Sejarah 11.04%).</div>
+            </div>
+          </div>
+        `;
       } else {
         box.innerHTML = `
           <div class="grid-3">
@@ -869,12 +917,12 @@
       const list = [
         ["Benchmark NusantaraFact-250 & Korpus Beku (100% Gate Korpus)", true],
         ["Retrieval Baseline N=40 (+40.75 pp Precision@10)", true],
-        ["Tier 1 Full Benchmark (1.000 Run Batch OpenAI)", true],
-        ["Tier 2 Ablasi 7-Arm Iso-Budget (560 Baris)", true],
-        ["Matriks Cross-Model 3x3 (360 Run)", true],
-        ["Injeksi 5 Kelas (N=200) + URL Guard (18/18)", true],
-        ["Triangulasi 3 Judge + Audit Biaya $2.39", true],
-        ["Human Evaluation Kampus (240 Klaim + 24 Pasang)", false]
+        ["Tier 1 Full (1.000 Run) + 7-Arm (560) + Cross-Model 3x3 (360)", true],
+        ["Audit Kemurnian Sub-Genre (228 Artikel / 1.211 Paragraf, 95.61% Match)", true],
+        ["Dataset Latih NusantaraClaim-16K (4-Kelas, 0 Topic Leakage)", true],
+        ["Fine-Tuning 4 Backbone Lokal RTX 4070 + Uji Eksternal IndoNLI", true],
+        ["End-to-End S3-Surgical-Local Held-Out N=36 (0.9444 Faithfulness, $0 API Checker)", true],
+        ["Human Evaluation Kampus 3-Task (Task A 420 + Task B 24 + Task C 48)", false]
       ];
       el("readinessList").innerHTML = list.map(([txt, ok]) => `
         <div class="subcard row-between" style="padding:10px 12px; font-size:12.5px;">

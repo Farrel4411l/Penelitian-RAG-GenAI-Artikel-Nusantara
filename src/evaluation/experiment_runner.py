@@ -36,7 +36,7 @@ from src.evaluation._eval_utils import (
     strip_think_tags,
 )
 from src.evaluation.retrieval_baselines import FrozenCorpusIndex, _format_chunks_with_refs
-from src.evaluation.surgical_verifier import run_acv_rag_pipeline
+from src.evaluation.surgical_verifier import LocalClaimVerifier, run_acv_rag_pipeline
 
 load_dotenv()
 
@@ -45,7 +45,7 @@ DEFAULT_FROZEN_CORPUS = os.path.join("research", "frozen_corpus_250.jsonl")
 DEFAULT_RESULTS_DIR = os.path.join("research", "results")
 DEFAULT_OUTPUT_JSONL = os.path.join(DEFAULT_RESULTS_DIR, "ablation_runs.jsonl")
 
-ALL_ARMS = ["B0", "B1", "B2", "B3", "S2", "S3-Prose", "S3-Surgical"]
+ALL_ARMS = ["B0", "B1", "B2", "B3", "S2", "S3-Prose", "S3-Surgical", "S3-Surgical-Local"]
 
 ZERO_SHOT_SYSTEM_PROMPT = """Anda adalah Jurnalis Travel, Kuliner, dan Sejarah Senior untuk portal "Travelista.id".
 Tulis artikel panjang (5 sampai 8 paragraf) berbahasa Indonesia jurnalistik yang informatif, mengalir natural, dan akurat tentang TOPIK yang diminta.
@@ -64,6 +64,7 @@ def run_single_arm(
     reviewer_model_id: Optional[str] = None,
     frozen_index: Optional[FrozenCorpusIndex] = None,
     max_retries: int = 3,
+    local_verifier: Optional[LocalClaimVerifier] = None,
 ) -> Dict[str, Any]:
     """Executes one experimental arm on one benchmark topic using the Frozen Corpus."""
     if frozen_index is None and arm != "B0":
@@ -87,7 +88,7 @@ def run_single_arm(
         chunks = frozen_index.retrieve_b2_hybrid_rerank(topic_item, candidate_k=15, final_k=10)
         retrieved_urls = list(dict.fromkeys(c["url"] for c in chunks))
         retrieved_context = _format_chunks_with_refs(chunks)
-    elif arm in ("S2", "S3-Prose", "S3-Surgical"):
+    elif arm in ("S2", "S3-Prose", "S3-Surgical", "S3-Surgical-Local"):
         chunks, grader_tokens = frozen_index.retrieve_corrective(topic_item, writer_model_id, k=10)
         retrieved_urls = list(dict.fromkeys(c["url"] for c in chunks))
         retrieved_context = _format_chunks_with_refs(chunks)
@@ -207,8 +208,11 @@ def run_single_arm(
                 break
             revision_notes = feedback
 
-    elif arm == "S3-Surgical":
-        checker_llm = build_strict_llm(eff_reviewer_id, temperature=0.0, timeout=120)
+    elif arm in ("S3-Surgical", "S3-Surgical-Local"):
+        is_local = arm == "S3-Surgical-Local"
+        if is_local and local_verifier is None:
+            raise ValueError("arm='S3-Surgical-Local' requires a loaded LocalClaimVerifier.")
+        checker_llm = None if is_local else build_strict_llm(eff_reviewer_id, temperature=0.0, timeout=120)
         decomp_llm = build_strict_llm(writer_model_id, temperature=0.0, thinking_budget=0, timeout=120)
         acv_res = run_acv_rag_pipeline(
             topic=topic,
@@ -217,6 +221,7 @@ def run_single_arm(
             checker_llm=checker_llm,
             decomposer_llm=decomp_llm,
             max_retries=max_retries,
+            local_verifier=local_verifier if is_local else None,
         )
         draft_v1 = acv_res["draft_v1"]
         draft_final = acv_res["draft_final"]
@@ -247,7 +252,11 @@ def run_single_arm(
         "cf_rule": topic_item.get("cf_rule"),
         "system_arm": arm,
         "writer_model": writer_model_id,
-        "reviewer_model": eff_reviewer_id if arm in ("S2", "S3-Prose", "S3-Surgical") else None,
+        "reviewer_model": (
+            f"local/{os.path.basename(local_verifier.checkpoint_dir)}"
+            if arm == "S3-Surgical-Local" and local_verifier is not None
+            else (eff_reviewer_id if arm in ("S2", "S3-Prose", "S3-Surgical") else None)
+        ),
         "failover_enabled": False,
         "retrieved_urls": retrieved_urls,
         "retrieved_context": retrieved_context,
@@ -303,17 +312,25 @@ def main() -> None:
     parser.add_argument("--cooldown", type=float, default=3.0)
     parser.add_argument("--no-cross-encoder", action="store_true")
     parser.add_argument("--no-resume", action="store_true")
+    parser.add_argument("--verifier-checkpoint", default=None, help="Path to fine-tuned local verifier checkpoint for S3-Surgical-Local")
+    parser.add_argument("--held-out-only", action="store_true", help="Filter topics strictly to Held-Out Test Split in research/dataset_16k/test.jsonl")
     args = parser.parse_args()
 
     os.makedirs(os.path.dirname(args.output), exist_ok=True)
     with open(args.benchmark, "r", encoding="utf-8") as f:
         topics = json.load(f)
 
+    if args.held_out_only:
+        test_jsonl = os.path.join("research", "dataset_16k", "test.jsonl")
+        held_ids = {json.loads(l)["topic_id"] for l in open(test_jsonl, encoding="utf-8") if l.strip()}
+        topics = [t for t in topics if t["id"] in held_ids]
+
     if args.strata:
         topics = [t for t in topics if t.get("strata") in args.strata]
     if args.limit > 0:
         topics = topics[: args.limit]
 
+    local_verifier = LocalClaimVerifier(args.verifier_checkpoint) if args.verifier_checkpoint else None
     frozen_index = FrozenCorpusIndex(corpus_jsonl=args.corpus, use_cross_encoder=not args.no_cross_encoder)
     completed = set() if args.no_resume else load_completed_keys(args.output)
     total_jobs = len(topics) * len(args.arms)
@@ -326,7 +343,11 @@ def main() -> None:
     for item in topics:
         for arm in args.arms:
             job_idx += 1
-            rev_id = args.writer_model if arm == "S2" else (args.reviewer_model if arm in ("S3-Prose", "S3-Surgical") else None)
+            rev_id = (
+                f"local/{os.path.basename(local_verifier.checkpoint_dir)}"
+                if arm == "S3-Surgical-Local" and local_verifier is not None
+                else (args.writer_model if arm == "S2" else (args.reviewer_model if arm in ("S3-Prose", "S3-Surgical") else None))
+            )
             key = (str(item["id"]), arm, args.writer_model, str(rev_id))
             if key in completed:
                 continue
@@ -340,6 +361,7 @@ def main() -> None:
                     reviewer_model_id=args.reviewer_model,
                     frozen_index=frozen_index,
                     max_retries=args.max_retries,
+                    local_verifier=local_verifier,
                 )
                 with open(args.output, "a", encoding="utf-8") as out_f:
                     out_f.write(json.dumps(rec, ensure_ascii=False) + "\n")

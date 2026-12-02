@@ -1,0 +1,92 @@
+{
+  "n_heldout_topics": 36,
+  "arms": {
+    "B1": {
+      "n": 36,
+      "faithfulness_v1_mean": 0.7662,
+      "faithfulness_final_mean": 0.7662,
+      "faithfulness_nonrefusal_mean": 0.737,
+      "answer_relevance_mean": 0.7381,
+      "car_rate": 1.0,
+      "reviewer_decomposer_tokens_mean": 0.0,
+      "total_tokens_mean": 3516.0,
+      "total_latency_s_mean": 7.18,
+      "regression_rate_mean": null,
+      "paragraph_preservation_mean": null
+    },
+    "B2": {
+      "n": 36,
+      "faithfulness_v1_mean": 0.764,
+      "faithfulness_final_mean": 0.764,
+      "faithfulness_nonrefusal_mean": 0.764,
+      "answer_relevance_mean": 0.8644,
+      "car_rate": 0.75,
+      "reviewer_decomposer_tokens_mean": 0.0,
+      "total_tokens_mean": 3532.0,
+      "total_latency_s_mean": 7.74,
+      "regression_rate_mean": null,
+      "paragraph_preservation_mean": null
+    },
+    "S3-Prose": {
+      "n": 36,
+      "faithfulness_v1_mean": 0.7846,
+      "faithfulness_final_mean": 0.7845,
+      "faithfulness_nonrefusal_mean": 0.7845,
+      "answer_relevance_mean": 0.8692,
+      "car_rate": 0.75,
+      "reviewer_decomposer_tokens_mean": 4090.3,
+      "total_tokens_mean": 9284.8,
+      "total_latency_s_mean": 8.9,
+      "regression_rate_mean": null,
+      "paragraph_preservation_mean": null
+    },
+    "S3-Surgical": {
+      "n": 36,
+      "faithfulness_v1_mean": 0.8539,
+      "faithfulness_final_mean": 0.8567,
+      "faithfulness_nonrefusal_mean": 0.8567,
+      "answer_relevance_mean": 0.8131,
+      "car_rate": 0.25,
+      "reviewer_decomposer_tokens_mean": 9974.4,
+      "total_tokens_mean": 16915.9,
+      "total_latency_s_mean": 23.03,
+      "regression_rate_mean": 0.0094,
+      "paragraph_preservation_mean": 0.938
+    },
+    "S3-Surgical-Local": {
+      "n": 36,
+      "faithfulness_v1_mean": 0.8984,
+      "faithfulness_final_mean": 0.9444,
+      "faithfulness_nonrefusal_mean": 0.9444,
+      "answer_relevance_mean": 0.7775,
+      "car_rate": 0.5,
+      "reviewer_decomposer_tokens_mean": 6826.1,
+      "total_tokens_mean": 20257.5,
+      "total_latency_s_mean": 24.86,
+      "regression_rate_mean": 0.2073,
+      "paragraph_preservation_mean": 0.3259
+    }
+  },
+  "wilcoxon_local_vs": {
+    "B1": {
+      "mean_diff": 0.1782,
+      "wilcoxon_stat": 57.0,
+      "p_value": 2.38e-05
+    },
+    "B2": {
+      "mean_diff": 0.1804,
+      "wilcoxon_stat": 2.0,
+      "p_value": 0.0
+    },
+    "S3-Prose": {
+      "mean_diff": 0.1598,
+      "wilcoxon_stat": 18.0,
+      "p_value": 7.5e-07
+    },
+    "S3-Surgical": {
+      "mean_diff": 0.0877,
+      "wilcoxon_stat": 102.0,
+      "p_value": 0.00028424
+    }
+  }
+}

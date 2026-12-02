@@ -1,0 +1,230 @@
+{
+  "indobert_base": {
+    "model_name": "indobenchmark/indobert-base-p1",
+    "out_dir": "research\\models\\indobert_base",
+    "best_epoch": 4,
+    "best_val_macro_f1": 0.7972,
+    "temperature_scaling_T": 1.5011,
+    "val_ece_before_T": 0.0848,
+    "val_ece_after_T": 0.0189,
+    "total_train_seconds": 660.5,
+    "hyperparams": {
+      "batch_size": 8,
+      "grad_accum": 4,
+      "lr": 2e-05,
+      "epochs": 4,
+      "bf16": true,
+      "grad_ckpt": false,
+      "seed": 42
+    },
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 0.7907,
+        "val_accuracy": 0.821,
+        "val_balanced_accuracy": 0.757,
+        "val_macro_f1": 0.7825,
+        "val_ece": 0.0082,
+        "epoch_seconds": 165.4
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.5035,
+        "val_accuracy": 0.81,
+        "val_balanced_accuracy": 0.7898,
+        "val_macro_f1": 0.78,
+        "val_ece": 0.0231,
+        "epoch_seconds": 166.9
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.3426,
+        "val_accuracy": 0.814,
+        "val_balanced_accuracy": 0.7991,
+        "val_macro_f1": 0.7906,
+        "val_ece": 0.0554,
+        "epoch_seconds": 163.3
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.2319,
+        "val_accuracy": 0.8185,
+        "val_balanced_accuracy": 0.8032,
+        "val_macro_f1": 0.7972,
+        "val_ece": 0.0848,
+        "epoch_seconds": 163.2
+      }
+    ]
+  },
+  "indobert_large": {
+    "model_name": "indobenchmark/indobert-large-p1",
+    "out_dir": "research\\models\\indobert_large",
+    "best_epoch": 2,
+    "best_val_macro_f1": 0.8084,
+    "temperature_scaling_T": 1.0891,
+    "val_ece_before_T": 0.0322,
+    "val_ece_after_T": 0.0218,
+    "total_train_seconds": 2610.0,
+    "hyperparams": {
+      "batch_size": 4,
+      "grad_accum": 8,
+      "lr": 1.5e-05,
+      "epochs": 4,
+      "bf16": true,
+      "grad_ckpt": true,
+      "seed": 42
+    },
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 0.8411,
+        "val_accuracy": 0.811,
+        "val_balanced_accuracy": 0.7679,
+        "val_macro_f1": 0.7748,
+        "val_ece": 0.0292,
+        "epoch_seconds": 648.2
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.5047,
+        "val_accuracy": 0.8395,
+        "val_balanced_accuracy": 0.801,
+        "val_macro_f1": 0.8084,
+        "val_ece": 0.0322,
+        "epoch_seconds": 652.6
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.3351,
+        "val_accuracy": 0.8175,
+        "val_balanced_accuracy": 0.8086,
+        "val_macro_f1": 0.7916,
+        "val_ece": 0.066,
+        "epoch_seconds": 652.5
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.2353,
+        "val_accuracy": 0.8245,
+        "val_balanced_accuracy": 0.8099,
+        "val_macro_f1": 0.799,
+        "val_ece": 0.0801,
+        "epoch_seconds": 654.7
+      }
+    ]
+  },
+  "xlmr_base": {
+    "model_name": "FacebookAI/xlm-roberta-base",
+    "out_dir": "research\\models\\xlmr_base",
+    "best_epoch": 2,
+    "best_val_macro_f1": 0.8009,
+    "temperature_scaling_T": 1.1907,
+    "val_ece_before_T": 0.048,
+    "val_ece_after_T": 0.0215,
+    "total_train_seconds": 800.7,
+    "hyperparams": {
+      "batch_size": 8,
+      "grad_accum": 4,
+      "lr": 2e-05,
+      "epochs": 4,
+      "bf16": true,
+      "grad_ckpt": false,
+      "seed": 42
+    },
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 1.0418,
+        "val_accuracy": 0.7905,
+        "val_balanced_accuracy": 0.7235,
+        "val_macro_f1": 0.7279,
+        "val_ece": 0.0577,
+        "epoch_seconds": 198.8
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.5997,
+        "val_accuracy": 0.824,
+        "val_balanced_accuracy": 0.7934,
+        "val_macro_f1": 0.8009,
+        "val_ece": 0.048,
+        "epoch_seconds": 200.0
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.4713,
+        "val_accuracy": 0.808,
+        "val_balanced_accuracy": 0.8068,
+        "val_macro_f1": 0.791,
+        "val_ece": 0.0322,
+        "epoch_seconds": 199.4
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.3932,
+        "val_accuracy": 0.822,
+        "val_balanced_accuracy": 0.8133,
+        "val_macro_f1": 0.7981,
+        "val_ece": 0.0507,
+        "epoch_seconds": 199.4
+      }
+    ]
+  },
+  "mdeberta_v3_base": {
+    "model_name": "microsoft/mdeberta-v3-base",
+    "out_dir": "research\\models\\mdeberta_v3_base",
+    "best_epoch": 4,
+    "best_val_macro_f1": 0.8248,
+    "temperature_scaling_T": 1.3005,
+    "val_ece_before_T": 0.0574,
+    "val_ece_after_T": 0.0235,
+    "total_train_seconds": 2151.3,
+    "hyperparams": {
+      "batch_size": 4,
+      "grad_accum": 8,
+      "lr": 2e-05,
+      "epochs": 4,
+      "bf16": true,
+      "grad_ckpt": false,
+      "seed": 42
+    },
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 0.9055,
+        "val_accuracy": 0.834,
+        "val_balanced_accuracy": 0.7796,
+        "val_macro_f1": 0.7927,
+        "val_ece": 0.0321,
+        "epoch_seconds": 551.3
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.5159,
+        "val_accuracy": 0.854,
+        "val_balanced_accuracy": 0.8,
+        "val_macro_f1": 0.8185,
+        "val_ece": 0.0549,
+        "epoch_seconds": 530.9
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.4007,
+        "val_accuracy": 0.8455,
+        "val_balanced_accuracy": 0.8175,
+        "val_macro_f1": 0.8196,
+        "val_ece": 0.049,
+        "epoch_seconds": 531.0
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.3364,
+        "val_accuracy": 0.8505,
+        "val_balanced_accuracy": 0.8179,
+        "val_macro_f1": 0.8248,
+        "val_ece": 0.0574,
+        "epoch_seconds": 531.3
+      }
+    ]
+  }
+}

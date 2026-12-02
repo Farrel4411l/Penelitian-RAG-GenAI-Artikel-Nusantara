@@ -439,6 +439,47 @@ def generate_task_a_claim_sheet(
     print(f"Generated Task A claim-level human annotation sheet ({len(picked)} claims) -> {out_csv}")
 
 
+def compute_human_irr_v3(
+    task_a_csv: str = os.path.join(RESULTS_DIR, "human_eval_taskA_gold_test.csv"),
+    task_c_csv: str = os.path.join(RESULTS_DIR, "human_eval_taskC_subgenre.csv"),
+    task_c_key: str = os.path.join(RESULTS_DIR, "human_eval_taskC_key.json"),
+) -> None:
+    """Computes v3.0 Human Re-Validation metrics (Task A Gold 4-Class & Task C Sub-Genre)."""
+    if os.path.isfile(task_a_csv):
+        da = pd.read_csv(task_a_csv)
+        col_r1 = "rater_label_SUPPORTED_UNSUPPORTED_CONTRADICTED_CULTURAL_OVERGEN"
+        if col_r1 in da.columns and "rater2_label" in da.columns:
+            pairs = [
+                (str(a).strip().upper(), str(b).strip().upper())
+                for a, b in zip(da[col_r1], da["rater2_label"])
+                if pd.notna(a) and pd.notna(b) and str(a).strip() and str(b).strip()
+            ]
+            if pairs:
+                k_a = cohen_kappa_score([a for a, _ in pairs], [b for _, b in pairs])
+                print(f"[v3 Task A] Human Cohen's Kappa (4-Class Gold, n={len(pairs)}): {k_a:.4f}")
+            else:
+                print("[v3 Task A] Menunggu pengisian label manusia pada human_eval_taskA_gold_test.csv.")
+        else:
+            print("[v3 Task A] Template siap edar (kolom rater masih kosong — menunggu anotasi kampus).")
+
+    if os.path.isfile(task_c_csv) and os.path.isfile(task_c_key):
+        dc = pd.read_csv(task_c_csv)
+        col_p = "rater_primary_theme_Wisata_Kuliner_Sejarah_Budaya"
+        if col_p in dc.columns and "rater2_primary_theme" in dc.columns:
+            pairs = [
+                (str(a).strip().lower(), str(b).strip().lower())
+                for a, b in zip(dc[col_p], dc["rater2_primary_theme"])
+                if pd.notna(a) and pd.notna(b) and str(a).strip() and str(b).strip()
+            ]
+            if pairs:
+                k_c = cohen_kappa_score([a for a, _ in pairs], [b for _, b in pairs])
+                print(f"[v3 Task C] Sub-Genre Cohen's Kappa (n={len(pairs)}): {k_c:.4f}")
+            else:
+                print("[v3 Task C] Menunggu pengisian label manusia pada human_eval_taskC_subgenre.csv.")
+        else:
+            print("[v3 Task C] Template siap edar (menunggu anotasi kampus).")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Paper 1 Statistical & Longitudinal Data Analyzer.")
     parser.add_argument("--production", action="store_true")
@@ -446,6 +487,7 @@ def main() -> None:
     parser.add_argument("--human-template", action="store_true")
     parser.add_argument("--human-task-a", action="store_true")
     parser.add_argument("--human-irr", action="store_true")
+    parser.add_argument("--v3", action="store_true")
     parser.add_argument("--eval-csv", default=os.path.join(RESULTS_DIR, "evaluated_metrics.csv"))
     parser.add_argument("--out-json", default=os.path.join(RESULTS_DIR, "ablation_statistical_tests.json"))
     parser.add_argument("--runs-jsonl", default=os.path.join(RESULTS_DIR, "ablation_runs.jsonl"))
@@ -454,7 +496,7 @@ def main() -> None:
     parser.add_argument("--arm-right", default="S3-Surgical")
     args = parser.parse_args()
 
-    if not any([args.production, args.ablation, args.human_template, args.human_task_a, args.human_irr]):
+    if not any([args.production, args.ablation, args.human_template, args.human_task_a, args.human_irr, args.v3]):
         parser.print_help()
         return
 
@@ -467,7 +509,12 @@ def main() -> None:
     if args.human_task_a:
         generate_task_a_claim_sheet(batch_out_jsonl=args.batch_out, runs_jsonl=args.runs_jsonl)
     if args.human_irr:
-        compute_human_irr()
+        if args.v3:
+            compute_human_irr_v3()
+        else:
+            compute_human_irr()
+    elif args.v3:
+        compute_human_irr_v3()
 
 
 if __name__ == "__main__":
