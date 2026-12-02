@@ -1,0 +1,14 @@
+# Research large binary caches, raw batch dumps, blind keys, & model checkpoints (kept local on RTX 4070)
+models/
+dataset_16k/prep_pool_cache.json
+dataset_16k/batch_prep*
+dataset_16k/repair_sync_outputs.jsonl
+results/*batch_outputs*.jsonl
+results/*batch_requests*.jsonl
+results/*sync_outputs*.jsonl
+results/*judge_reqs*.jsonl
+results/*judge_outputs*.jsonl
+results/human_eval_key.json
+results/human_eval_*_key.json
+*.npz
+__pycache__/

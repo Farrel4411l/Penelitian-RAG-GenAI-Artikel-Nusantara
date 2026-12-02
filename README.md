@@ -1,17 +1,18 @@
-# ACV-RAG & NusantaraFact-250
+# Trainable ACV-RAG, NusantaraFact-250, & NusantaraClaim-16K
 
-**Atomic Claim-Level Asymmetric Cross-Model Verification & Surgical Paragraph Repair pada Artikel Faktual Berbahasa Indonesia**
+**Atomic Claim-Level Asymmetric Cross-Model Verification, 4-Backbone Local Verifier Training, & Surgical Paragraph Repair pada Artikel Faktual Berbahasa Indonesia**
 
-[![Status](https://img.shields.io/badge/Fase_0--4-Selesai-15803d)]()
-[![Benchmark](https://img.shields.io/badge/Dataset-NusantaraFact--250-1d4ed8)]()
-[![Human Eval](https://img.shields.io/badge/Human_Eval-Siap_Edar_(0%25_Fabrikasi)-b45309)]()
+[![Status](https://img.shields.io/badge/Fase_0--7B-Selesai-15803d)]()
+[![Benchmark](https://img.shields.io/badge/Benchmark-NusantaraFact--250-1d4ed8)]()
+[![Dataset](https://img.shields.io/badge/Dataset-NusantaraClaim--16K_(4_Class)-0d9488)]()
+[![Human Eval](https://img.shields.io/badge/Human_Eval-3--Task_Siap_Edar_(0%25_Fabrikasi)-b45309)]()
 [![Repo Policy](https://img.shields.io/badge/Isolasi-Zero_Internship_Prod_Code-0f172a)]()
 
 
-> **Update v3.0 (2 Des 2026 — Pivot Bimbingan Dospem):** Rencana riset baru saja disinkronkan ke **Trainable ACV-RAG & Dataset Latih `NusantaraClaim-16K` (4-Kelas)** untuk *fine-tuning* 4 backbone encoder lokal (`IndoBERT-base/large`, `XLM-R-base`, `mDeBERTa-v3-base`), *Sub-Genre Purity Audit*, dan validasi eksternal ke `IndoNLI`. Lihat [`RESEARCH_IMPLEMENTATION_PLAN.md`](./research/RESEARCH_IMPLEMENTATION_PLAN.md) & [`logs.md`](./research/logs.md) (Entry #06).
+> **Update v3.0 (2 Des 2026 — Pivot Bimbingan Dospem Tuntas):** Seluruh eksperimen **Fase 5A–7B** telah selesai dieksekusi: **Audit Kemurnian Sub-Genre** (`228` artikel / `1.211` paragraf), pembangunan dataset latih **`NusantaraClaim-16K`** (`12.000 / 2.000 / 2.000`, `0` *topic leakage*), *fine-tuning* **4 backbone encoder lokal** pada RTX 4070 (`bf16`), uji eksternal **`IndoNLI`**, serta integrasi end-to-end **`S3-Surgical-Local` (`$0` Checker API, `0.9444` Faithfulness)**. Lihat [`DOSPEM_BRIEF_SATSET.md`](./research/results/DOSPEM_BRIEF_SATSET.md) & [`logs.md`](./research/logs.md) (Entry #07).
 
-Repositori ini berisi **benchmark evaluasi, korpus terbekukan (*frozen corpus*), implementasi algoritma verifikasi (`ACV-RAG`), log eksperimen mentah (`1.600+` run), skrip uji statistik, grafik `300 DPI`, serta UI/UX eksplorer riset interaktif**.  
-*(Seluruh kode aplikasi produksi/magang di luar ruang riset—seperti webhook CMS, scheduler, dan `.env`—sengaja tidak disertakan untuk isolasi penuh dan kerahasiaan mitra.)*
+Repositori ini berisi **benchmark evaluasi, korpus terbekukan (*frozen corpus*), dataset latih 4-kelas `NusantaraClaim-16K`, implementasi algoritma verifikasi (`ACV-RAG` + *Local Verifier*), log eksperimen mentah, skrip pelatihan & uji statistik, `11` grafik `300 DPI`, serta UI/UX eksplorer riset interaktif**.  
+*(Seluruh kode aplikasi produksi/magang di luar ruang riset—seperti `app.py`, `src/automation/`, webhook CMS, model weights biner, kunci *blind human eval*, dan `.env`—sengaja tidak disertakan untuk isolasi penuh dan validitas penelitian.)*
 
 ---
 
@@ -19,11 +20,12 @@ Repositori ini berisi **benchmark evaluasi, korpus terbekukan (*frozen corpus*),
 
 | Dokumen / Fitur | Kegunaan | Lokasi |
 | :--- | :--- | :--- |
-| **Brief Eksekutif Dospem (Satset)** | Ringkasan hasil inti, tabel statistik, & kesiapan bimbingan | [`research/results/DOSPEM_BRIEF_SATSET.md`](./research/results/DOSPEM_BRIEF_SATSET.md) |
-| **Frontend UI/UX Interaktif** | Eksplorasi 6 fase, simulator 6 tahap `ACV-RAG`, bedah kasus nyata, heatmap `3×3`, & galeri 8 grafik | [`research/ui/index.html`](./research/ui/index.html) |
-| **Protokol Evaluasi Manusia** | Rubrik `Task A` (240 klaim) & `Task B` (24 pasang blind) + peran Dospem sebagai Adjudicator | [`research/results/HUMAN_EVAL_PROTOCOL_GUIDE.md`](./research/results/HUMAN_EVAL_PROTOCOL_GUIDE.md) |
+| **Brief Eksekutif Dospem (Satset)** | Ringkasan hasil inti Fase 1–7B, tabel statistik, & kesiapan bimbingan | [`research/results/DOSPEM_BRIEF_SATSET.md`](./research/results/DOSPEM_BRIEF_SATSET.md) |
+| **Frontend UI/UX Interaktif** | Eksplorasi 6 fase, simulator `ACV-RAG`, Tab v3.0 (`16K` & `4-Backbone`), & galeri 11 grafik | [`research/ui/index.html`](./research/ui/index.html) |
+| **Protokol Evaluasi Manusia (v3.0)** | Rubrik `Task A` (420 klaim 4-kelas), `Task B` (24 pasang blind), & `Task C` (48 sub-genre) | [`research/HUMAN_EVALUATION_RUBRIC.md`](./research/HUMAN_EVALUATION_RUBRIC.md) |
+| **Dataset Latih `NusantaraClaim-16K`** | Split 100% *Topic-Disjoint* (`train 12K / val 2K / test 2K`, 4-kelas granular) | [`research/dataset_16k/dataset_card_stats.json`](./research/dataset_16k/dataset_card_stats.json) |
 | **Benchmark `NusantaraFact-250`** | 250 topik terstratifikasi (`Head`, `Long-Tail`, `Multi-Hop`, `Counterfactual`, `Out-of-Context`) | [`research/benchmark_250.json`](./research/benchmark_250.json) |
-| **Log Keputusan Riset** | Catatan kronologis iterasi, audit bug pilot, & metodologi | [`research/logs.md`](./research/logs.md) |
+| **Log Keputusan Riset** | Catatan kronologis iterasi, audit bug pilot/`mDeBERTa fp16`, & metodologi | [`research/logs.md`](./research/logs.md) |
 
 ---
 
@@ -73,8 +75,22 @@ Repositori ini berisi **benchmark evaluasi, korpus terbekukan (*frozen corpus*),
 - **Injeksi Halusinasi 5 Kelas (`N=200`):** `ACV` unggul jauh pada **`entity_swap` (`90%` vs `65%`)** dan **`cultural_overgeneralization` (`85%` vs `70%`)** (`93.8%` 4-class content recall), serta **`citation_tamper` `100%` (`18/18` pasca-guard)** setelah Footer URL Guard dipasang.
 - **Triangulasi 3-Judge & Audit Biaya:** Judge 1 `gpt-6-luna` Batch/Sync (`2.969` request sukses OpenAI, **`0.00%` error**, total biaya **`$2.39`** dari `$5.00`); Judge 2 kalibrasi `gpt-6.2-sol` (`N=60`, Pearson $r = 0.7188$, Spearman $\rho = 0.7294$, peringkat konsisten dengan `S3-Surgical = 0.9263`); Judge 3 NLI lokal non-LLM `mDeBERTa-v3` ($r = 0.5568, p = 1.7 \times 10^{-82}$).
 
+### D. Pivot v3.0 — Audit Sub-Genre, `NusantaraClaim-16K`, 4 Backbone Lokal, `IndoNLI`, & `S3-Surgical-Local`
+- **Audit Kemurnian Sub-Genre (`228` artikel / `1.211` paragraf):** Tema primer cocok **`95.61%`** (kemurnian paragraf **`85.37%`**, entropi `0.2105`), namun **`43.42%`** artikel mengandung campuran sub-tema (*Budaya `56.14%` overlap ke Sejarah `16.39%`; Wisata `51.72%` overlap ke Sejarah `11.04%`*), memvalidasi perlunya audit level klaim mikro.
+- **4 Backbone Encoder Lokal pada `NusantaraClaim-16K` (`test N=2.000`, `topic_leakage = 0`):**
+
+| Model Verifier (`N=2.000`) | 4-Class Macro-F1 | Binary Macro-F1 | 3-Class NLI F1 | ECE | Latensi (`ms/klaim`) | `IndoNLI` Lay / Expert F1 | Stress `N=200` F1 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| *Zero-Shot* `mDeBERTa-v3-xnli` | — | `0.7217` | `0.5826` | — | `15.09 ms` | **`0.8094` / `0.7752`** | — |
+| `indobert-base-p1` (~124M) | `0.7732` | `0.8310` | `0.7694` | `0.0402` | **`3.42 ms`** | `0.3576` / `0.3767` | `0.8788` |
+| `xlm-roberta-base` (~278M) | `0.7794` | `0.8360` | `0.7797` | `0.0471` | `3.75 ms` | `0.3414` / `0.3510` | `0.8400` |
+| `indobert-large-p1` (~335M) | `0.7809` | `0.8348` | `0.7793` | `0.0455` | `9.64 ms` | `0.3296` / `0.3865` | `0.8673` |
+| **`mdeberta-v3-base` (~278M)** | **`0.8070`** (`Acc 0.8230`) | **`0.8635`** | **`0.8036`** | `0.0474` | `14.81 ms` | `0.4617` / `0.4417` | **`0.8934`** |
+
+- **End-to-End `S3-Surgical-Local` (`36` Topik Held-Out):** Mengganti API Checker LLM dengan `mdeberta_v3_base` lokal (`$0` API Checker, `-31.6%` token verifikasi) mendorong Faithfulness ke **`0.9444`** (`+8.77 pp` vs `S3-Surgical` API `0.8567`, Wilcoxon $p = 0.000284$; `+15.98 pp` vs `S3-Prose` `0.7845`, $p = 7.5 \times 10^{-7}$), sekaligus unggul pada NLI Judge independen (`0.6065` vs `0.4944`).
+
 <details>
-<summary>Lihat Seluruh Galeri 8 Grafik 300 DPI (`fig1` – `fig8`)</summary>
+<summary>Lihat Seluruh Galeri 11 Grafik 300 DPI (`fig1` – `fig11`)</summary>
 
 1. ![Fig 1 Benchmark Strata](./research/results/figures/fig1_benchmark_strata_pie.png)
 2. ![Fig 2 Retrieval Baselines](./research/results/figures/fig2_retrieval_baselines_bar.png)
@@ -84,6 +100,9 @@ Repositori ini berisi **benchmark evaluasi, korpus terbekukan (*frozen corpus*),
 6. ![Fig 6 Cross-Model Heatmap](./research/results/figures/fig6_cross_model_heatmap.png)
 7. ![Fig 7 Injection and Production Pie](./research/results/figures/fig7_injection_and_production_pie.png)
 8. ![Fig 8 MAST and 3-Judge Calibration](./research/results/figures/fig8_mast_and_3judge_calibration.png)
+9. ![Fig 9 Sub-Genre Purity Heatmap](./research/results/figures/fig9_genre_subtopic_purity_heatmap.png)
+10. ![Fig 10 4-Backbone & IndoNLI](./research/results/figures/fig10_4backbone_and_indonli_comparison.png)
+11. ![Fig 11 Trainable ACV Local End-to-End](./research/results/figures/fig11_trainable_acv_comparison.png)
 
 </details>
 
@@ -107,32 +126,39 @@ Lalu buka **`http://127.0.0.1:8765/ui/index.html`** di Google Chrome.
 │   ├── benchmark_250.json                  # Dataset uji terstratifikasi NusantaraFact-250
 │   ├── frozen_corpus_250.jsonl             # Snapshot korpus Wikipedia ID terbekukan (5.403 chunks)
 │   ├── retrieval_gold_40.json              # 40 kueri gold untuk evaluasi retrieval
-│   ├── logs.md                             # Log keputusan ilmiah & kronologi riset
-│   ├── ui/index.html                       # Frontend UI/UX eksplorer alur kerja riset (offline-ready)
+│   ├── dataset_16k/                        # Dataset latih NusantaraClaim-16K (train/val/test topic-disjoint)
+│   ├── external_indonli/                   # Snapshot cache resmi IndoNLI (test_lay & test_expert)
+│   ├── logs.md                             # Log keputusan ilmiah & kronologi riset (Entry #01–#07)
+│   ├── ui/index.html                       # Frontend UI/UX eksplorer alur kerja riset v3.0 (offline-ready)
 │   └── results/
-│       ├── DOSPEM_BRIEF_SATSET.md          # Brief eksekutif presentasi ke Dosen Pembimbing
+│       ├── DOSPEM_BRIEF_SATSET.md          # Brief eksekutif presentasi ke Dosen Pembimbing (v3.0)
 │       ├── HUMAN_EVAL_PROTOCOL_GUIDE.md    # Panduan protokol Human Eval Kampus
-│       ├── human_eval_taskA_claims.csv     # Task A: 240 klaim mikro siap edar
-│       ├── human_eval_blind_sheet.csv      # Task B: 24 pasang blind A/B (tanpa key publik!)
+│       ├── human_eval_taskA_*.csv          # Task A (240 & 420 klaim 4-kelas, tanpa key publik!)
+│       ├── human_eval_blind_sheet.csv      # Task B (24 pasang blind A/B, tanpa key publik!)
+│       ├── human_eval_taskC_subgenre.csv   # Task C (48 sampel kemurnian sub-genre, tanpa key publik!)
 │       ├── generate_google_forms.gs        # Google Apps Script pembuat form Task A & B 1-klik
-│       ├── figures/                        # 8 grafik publikasi 300 DPI
+│       ├── figures/                        # 11 grafik publikasi 300 DPI (fig1–fig11)
 │       └── *.json / *.csv / *.jsonl        # Keluaran mentah & uji statistik seluruh eksperimen
 └── src/evaluation/
-    ├── surgical_verifier.py                # Implementasi inti ACV-RAG + Diff Guard + URL Guard
+    ├── surgical_verifier.py                # Implementasi ACV-RAG + LocalClaimVerifier + Diff/URL Guard
+    ├── genre_purity_audit.py               # Audit kemurnian sub-genre LOOCV ($0 API)
+    ├── build_training_dataset.py           # Pembangun dataset topic-disjoint NusantaraClaim-16K
+    ├── train_local_verifier.py             # Fine-tuning 4 backbone encoder lokal (RTX 4070 bf16)
+    ├── evaluate_verifiers.py               # Benchmark 4-Class, McNemar, IndoNLI, & Stress Suite
     ├── retrieval_baselines.py              # Indeks Hybrid BM25 + Dense RRF + CrossEncoder
-    ├── statistical_analysis.py             # Uji Friedman, Holm-Wilcoxon, Cliff's delta (standalone)
-    ├── visualize_results.py                # Generator 8 grafik 300 DPI (standalone)
+    ├── statistical_analysis.py             # Uji Friedman, Holm-Wilcoxon, Cliff's delta, Human IRR v3
+    ├── visualize_results.py                # Generator 11 grafik 300 DPI (fig1–fig11)
     ├── mast_audit.py                       # Audit taksonomi kegagalan MAST (standalone)
-    ├── nli_judge.py                        # Judge NLI lokal mDeBERTa-v3-base (standalone)
-    ├── openai_batch_judge.py               # Pipeline OpenAI Batch API 50% discount (standalone)
-    ├── openai_sync_judge.py                # Pipeline OpenAI Sync calibration (standalone)
+    ├── nli_judge.py                        # Judge NLI lokal mDeBERTa-v3-base (CPU/CUDA)
+    ├── openai_batch_judge.py               # Pipeline OpenAI Batch API 50% discount
+    ├── openai_sync_judge.py                # Pipeline OpenAI Sync calibration
     ├── build_frozen_corpus.py              # Pembuat snapshot korpus beku Wikipedia ID
-    ├── experiment_runner.py                # Runner ablasi lintas arm (*)
+    ├── experiment_runner.py                # Runner ablasi lintas arm + S3-Surgical-Local (*)
     ├── ablation_study.py                   # Driver orkestrasi Tier 1 & Tier 2 (*)
     ├── cross_model_matrix.py               # Driver eksperimen matriks 3×3 (*)
     └── hallucination_injection.py          # Generator & penguji injeksi halusinasi 5 kelas (*)
 ```
 
 > **Catatan Isolasi & Etika Data:**
-> 1. Skrip evaluasi ulang data (`statistical_analysis.py`, `visualize_results.py`, `mast_audit.py`, `nli_judge.py`, `openai_batch_judge.py`) berjalan **mandiri**. Skrip bertanda `(*)` memanggil antarmuka *LLM factory* / *prompt adapter* eksternal yang berasal dari lingkungan aplikasi induk (tidak disalin ke repo publik ini untuk menjaga isolasi kode mitra magang).
-> 2. **`human_eval_key.json`** sengaja **tidak dipublikasikan** pada repositori publik agar proses evaluasi buta (*blind rating*) oleh rater kampus tetap bebas bias dan valid (`0%` fabrikasi data manusia).
+> 1. Skrip evaluasi ulang data (`statistical_analysis.py`, `visualize_results.py`, `mast_audit.py`, `nli_judge.py`, `genre_purity_audit.py`, `train_local_verifier.py`, `evaluate_verifiers.py`) berjalan **mandiri**. Skrip bertanda `(*)` memanggil antarmuka *LLM factory* / *prompt adapter* eksternal dari lingkungan riset lokal (kode aplikasi mitra magang tidak disalin ke repo publik ini).
+> 2. **Seluruh file kunci (`human_eval_*key.json`)** serta bobot model lokal sengaja **tidak dipublikasikan** pada repositori publik agar proses evaluasi buta (*blind rating*) oleh rater kampus tetap bebas bias dan valid (`0%` fabrikasi data manusia).

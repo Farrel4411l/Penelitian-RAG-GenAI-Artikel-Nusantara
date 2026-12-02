@@ -1,7 +1,7 @@
-# Brief Eksekutif Riset Paper 1 — `ACV-RAG` & `NusantaraFact-250`
+# Brief Eksekutif Riset Paper 1 — `ACV-RAG`, `NusantaraFact-250`, & `NusantaraClaim-16K` (`v3.0`)
 **Untuk:** Pertemuan Bimbingan Dosen Pembimbing (Ringkas & Siap Keputusan)  
 **Branch Riset:** `research` (*100% terisolasi dari sistem produksi magang di `main`*)  
-**Status Saat Ini:** **Seluruh Eksperimen Otomatis Fase 1–4 + Triangulasi 3-Judge + Statistik + 8 Grafik (300 DPI) + Paket Human Eval SELESAI (`0%` data manusia difabrikasi).**
+**Status Saat Ini:** **Seluruh Eksperimen Otomatis Fase 1–4 (`ACV-RAG` & Triangulasi) + Pivot v3.0 Fase 5A–7B (`Genre Purity`, `NusantaraClaim-16K`, 4 Backbone Lokal RTX 4070, `IndoNLI`, & `S3-Surgical-Local` Held-Out) + 11 Grafik 300 DPI + Paket Human Eval 3-Task SELESAI (`0%` data manusia difabrikasi).**
 
 ---
 
@@ -99,14 +99,63 @@
 
 ---
 
-## 6. Paket Human Evaluation Siap Edar & 3 Keputusan Dospem Hari Ini (Fase 5–6)
+## 6. Paket Human Evaluation Siap Edar & 3 Keputusan Dospem (Fase 8)
 
 **Status Transparansi:** Belum ada skor manusia yang diisi (`0%` fabrikasi). Paket siap cetak/distribusi telah tersedia di `research/results/`:
-1. **Task A (`human_eval_taskA_claims.csv`):** `240` klaim terstratifikasi vs konteks bukti (`~40 menit/rater`).
-2. **Task B (`human_eval_blind_sheet.csv` + `human_eval_key.json`):** `24` pasang artikel *blind* `S3-Prose` vs `S3-Surgical` (`~45 menit/rater`).
-3. **Panduan Rubrik (`HUMAN_EVAL_PROTOCOL_GUIDE.md`):** Skala Likert & kriteria *tie-break* untuk Dospem.
+1. **Task A (`human_eval_taskA_claims.csv` & `human_eval_taskA_gold_test.csv`):** `240` klaim arsip + **`420` baris paket v3.0** (`320` held-out test + `100` audit train 4-kelas).
+2. **Task B (`human_eval_blind_sheet.csv` + `human_eval_key.json`):** `24` pasang artikel *blind* `S3-Prose` vs `S3-Surgical`.
+3. **Task C (`human_eval_taskC_subgenre.csv` + `human_eval_taskC_key.json`):** **`48` sampel audit kemurnian sub-genre** (`12` per genre).
+4. **Panduan Rubrik (`HUMAN_EVALUATION_RUBRIC.md` & `HUMAN_EVAL_PROTOCOL_GUIDE.md`):** Skala Likert & kriteria *tie-break* untuk Dospem.
 
-### Tiga Hal yang Mohon Diputuskan/Disetujui Dospem Pagi Ini:
-1. **Validasi Paket Human Eval (`Gate 5`):** Mohon tinjau 10 baris sampel pertama Task A + 2 pasang Task B dan konfirmasi rekrutmen **2–3 rater kampus (*non-co-author*)** agar skrip `--human-irr` dapat segera menghitung **Cohen's $\kappa$** & kalibrasi *Judge-vs-Human*.
-2. **Penentuan Target Jurnal Q1 / SINTA 1:** Dengan kontribusi terukur **`ACV-RAG` + `NusantaraFact-250` + MAST Field Study** (total `>1.600` evaluasi artikel terverifikasi 3-Judge), mohon arahan target jurnal/konferensi (*mis. ACL/EMNLP Findings, Information Processing & Management, IEEE Access, atau jurnal Q1 Natural Language Processing*).
-3. **Finalisasi Penulisan Manuskrip IMRaD (Fase 6):** Setelah nilai $\kappa$ manusia masuk (~1 minggu), seluruh tabel statistik, 8 grafik 300 DPI, dan rilis *Open Science Package* (`CC-BY-SA 4.0`) siap langsung dirangkai ke manuskrip penuh.
+### Tiga Hal yang Mohon Diputuskan/Disetujui Dospem:
+1. **Validasi Paket Human Eval (`Gate 8`):** Mohon tinjau sampel Task A/B/C dan konfirmasi rekrutmen **2–3 rater kampus (*non-co-author*)** agar `statistical_analysis.py --human-irr --v3` dapat langsung menghitung **Cohen's $\kappa$** & kalibrasi *Judge-vs-Human*.
+2. **Penentuan Target Jurnal Q1 / SINTA 1:** Dengan ekstensi v3.0 (*Trainable ACV-RAG* + `NusantaraClaim-16K` + 4-Backbone + `IndoNLI` + *Sub-Genre Audit* + `>1.600` evaluasi awal), mohon arahan target jurnal/konferensi (*mis. ACL/EMNLP Findings, Information Processing & Management, IEEE Access, atau SINTA 1*).
+3. **Finalisasi Penulisan Manuskrip IMRaD:** Setelah nilai $\kappa$ manusia masuk (~1 minggu), seluruh tabel statistik, 11 grafik 300 DPI, dan rilis *Open Science Package* (`CC-BY-SA 4.0`) siap langsung dirangkai ke manuskrip penuh.
+
+---
+
+## 7. Ekstensi Pivot Riset v3.0 (`Fase 5A–7B` — Selesai & Terverifikasi)
+
+Menindaklanjuti masukan Dosen Pembimbing agar data tidak berhenti sebagai benchmark statis melainkan menjadi **dataset latih tervalidasi beserta model terlatihnya (*Trainable ACV-RAG*)** serta mengaudit kemurnian sub-genre per topik, seluruh eksperimen v3.0 telah selesai dieksekusi:
+
+### 7.1 Audit Kemurnian Sub-Genre (*Genre × Sub-Topic Purity*, `$0` API)
+* **Protokol:** *Leave-One-Topic-Out* berbasis *embedding* (`paraphrase-multilingual-MiniLM-L12-v2`) pada **`228` artikel substantif / `1.211` paragraf** (`2` *refusal* dilewati) di `S3-Surgical`.
+* **Temuan Utama (`genre_purity_summary.json`):**
+  * Kecocokan tema primer rata-rata **`95,61%`** (*Wisata `94,83%`, Kuliner `100,00%`, Sejarah `98,25%`, Budaya `89,47%`*) dan kemurnian paragraf rata-rata **`85,37%`** (entropi ternormalisasi `0,2105`).
+  * Namun **`43,42%` artikel memiliki tumpang-tindih sub-tema sekunder** (*Budaya `56,14%` dengan `16,39%` paragraf bernuansa Sejarah; Wisata `51,72%` dengan `11,04%` paragraf bernuansa Sejarah*), membuktikan secara empiris bahwa verifikasi holistik level-dokumen gagal memisahkan fakta lintas sub-tema dan membenarkan verifikasi pada level **klaim atomik** + *sub-genre validation* (`Task C`).
+
+### 7.2 Konstruksi Dataset Latih `NusantaraClaim-16K` (Skema 2: 4-Kelas, *Topic-Disjoint*)
+* **Pipeline:** Ekstraksi `40.302` klaim unik bersih (hanya `20` konflik) $\rightarrow$ deduplikasi semantik (`<0,88`) menyisakan `27.282` klaim $\rightarrow$ sintesis *hard negatives* (`CONTRADICTED` & `CULTURAL_OVERGEN`) dengan perbaikan penuh `914/914` baris kosong Batch via `gpt-6-luna` Sync (`reasoning_effort=none`, estimasi `~$0,30`).
+* **Komposisi Final (`dataset_card_stats.json`, `total_rows = 16.000`, `topic_leakage_count = 0`):**
+  * **`train` (`12.000` baris / `166` topik):** `6.000 SUPPORTED`, `4.159 UNSUPPORTED`, `1.207 CONTRADICTED`, `634 CULTURAL_OVERGEN`.
+  * **`val` (`2.000` baris / `28` topik):** `1.000 SUPPORTED`, `674 UNSUPPORTED`, `219 CONTRADICTED`, `107 CULTURAL_OVERGEN`.
+  * **`test` (`2.000` baris / `36` topik *held-out*):** `1.000 SUPPORTED`, `546 UNSUPPORTED`, `303 CONTRADICTED`, `151 CULTURAL_OVERGEN`.
+
+### 7.3 Benchmark 4 Backbone Lokal (RTX 4070 `bf16`), Uji Eksternal `IndoNLI`, & Suite Injeksi `N=200`
+
+| Model Verifier (`N=2.000` Held-Out Test) | 4-Class Acc | 4-Class Macro-F1 (95% CI) | Binary Macro-F1 (95% CI) | 3-Class NLI F1 | ECE (*Calib.*) | Latensi (`ms/klaim`) | `IndoNLI` Lay / Expert F1 | Stress `N=200` F1 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| *Zero-Shot* `mDeBERTa-v3-xnli` | — | — | `0,7217` `[0,702–0,742]` | `0,5826` | — | `15,09 ms` | **`0,8094` / `0,7752`** | — |
+| `indobert-base-p1` (~124M) | `0,7880` | `0,7732` `[0,753–0,792]` | `0,8310` `[0,815–0,847]` | `0,7694` | `0,0402` | **`3,42 ms`** | `0,3576` / `0,3767` | `0,8788` |
+| `xlm-roberta-base` (~278M) | `0,7965` | `0,7794` `[0,759–0,798]` | `0,8360` `[0,818–0,853]` | `0,7797` | `0,0471` | `3,75 ms` | `0,3414` / `0,3510` | `0,8400` |
+| `indobert-large-p1` (~335M) | `0,8005` | `0,7809` `[0,761–0,800]` | `0,8348` `[0,818–0,851]` | `0,7793` | `0,0455` | `9,64 ms` | `0,3296` / `0,3865` | `0,8673` |
+| **`mdeberta-v3-base` (~278M)** | **`0,8230`** | **`0,8070`** `[0,789–0,825]` | **`0,8635`** `[0,847–0,879]` | **`0,8036`** | `0,0474` | `14,81 ms` | `0,4617` / `0,4417` | **`0,8934`** |
+
+* **Signifikansi McNemar vs Zero-Shot:** Seluruh 4 model terlatih unggul sangat signifikan pada domain RAG Nusantara (`p = 0,0`), dengan `mdeberta_v3_base` memperbaiki **`398`** kesalahan zero-shot (vs `115`), meraih F1 **`0,9408`** pada kelas `CULTURAL_OVERGEN`, dan **`0,8934`** pada Suite Injeksi `N=200` + *Footer URL Guard* (`100%` `cultural` & `citation_tamper`, `88%` `unsupported`, `64%` `contradicted`).
+* **Kejujuran Ilmiah Uji Eksternal `IndoNLI` (`test_lay 2.201` / `test_expert 2.984`):** Model yang dilatih khusus di `NusantaraClaim-16K` melonjak **`+22,10 pp`** (`0,8036` vs `0,5826`) di verifikasi klaim RAG jangka panjang, namun turun pada kalimat tunggal `IndoNLI` (`0,4617` vs `0,8094`) — mengonfirmasi temuan *MiniCheck (EMNLP 2024)* tentang perbedaan distribusi antara NLI kalimat pendek dan *RAG grounding* lintas paragraf.
+
+### 7.4 Evaluasi End-to-End `S3-Surgical-Local` (`mdeberta_v3_base` `$0` API Checker pada `36` Topik Held-Out)
+
+| Arm Sistem (`N=36` Held-Out Test) | Faithfulness (`gpt-6-luna`) | Local NLI Judge (`mDeBERTa`) | Answer Relevance | CAR (CF) | Rev/Decomp Tokens (`Checker API`) | Total Tokens | `p` vs `S3-Surgical-Local` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `B1` Dense MiniLM | `0,7662` (`0,7370` non-ref) | `0,4167` | `0,7381` | `100%` | `0` | `3.516,0` | $p = 0,000024$ ($\Delta +17,82\text{ pp}$) |
+| `B2` Hybrid+Rerank | `0,7640` | `0,3222` | `0,8644` | `75%` | `0` | `3.532,0` | $p < 10^{-6}$ ($\Delta +18,04\text{ pp}$) |
+| `S3-Prose` Full Rewrite | `0,7845` | `0,3833` | **`0,8692`** | `75%` | `4.090,3` *(Prose API)* | `9.284,8` | $p = 7,5 \times 10^{-7}$ ($\Delta +15,98\text{ pp}$) |
+| `S3-Surgical` (API `gpt-oss-120b`) | `0,8567` | `0,4944` | `0,8131` | `25%` | `9.974,4` *(Decomp+Checker API)* | `16.915,9` | $p = 0,000284$ ($\Delta +8,77\text{ pp}$) |
+| **`S3-Surgical-Local` (`mDeBERTa $0`)** | **`0,9444`** (`v1 0,8984`) | **`0,6065`** | `0,7775` | `50%` | **`6.826,1` (`$0` Checker API, `-31,6%`)** | `20.257,5` | **PROPOSED LOCAL** |
+
+* **Trade-Off Transparan:** Verifier lokal terlatih bersikap sangat ketat sehingga mendorong *faithfulness* tertinggi pada KEDUA Judge independen (`0,9444` di `gpt-6-luna` dan `0,6065` di `mDeBERTa NLI`), memotong **100% panggilan Checker LLM API (`-31,6%` token verifikasi)**, dengan kompensasi penurunan preservasi paragraf (`0,3259` vs `0,9380` API) dan *regression rate* `0,2073` karena lebih banyak paragraf dibedah agar patuh bukti sumber.
+
+| Audit Kemurnian Sub-Genre ($N=228$) | Perbandingan 4 Backbone & `IndoNLI` | End-to-End `S3-Surgical-Local` ($N=36$) |
+| :---: | :---: | :---: |
+| ![Sub-Genre Purity](figures/fig9_genre_subtopic_purity_heatmap.png) | ![4 Backbone & IndoNLI](figures/fig10_4backbone_and_indonli_comparison.png) | ![Trainable ACV Local](figures/fig11_trainable_acv_comparison.png) |

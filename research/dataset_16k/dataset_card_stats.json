@@ -1,0 +1,54 @@
+{
+  "splits": {
+    "train": {
+      "count": 12000,
+      "unique_topics": 166,
+      "labels": {
+        "SUPPORTED": 6000,
+        "CONTRADICTED": 1207,
+        "UNSUPPORTED": 4159,
+        "CULTURAL_OVERGEN": 634
+      },
+      "source_origins": {
+        "natural_llm": 10472,
+        "hard_negative_contradicted": 560,
+        "hard_negative_cultural_overgen": 560,
+        "hard_negative_unsupported": 408
+      }
+    },
+    "val": {
+      "count": 2000,
+      "unique_topics": 28,
+      "labels": {
+        "CONTRADICTED": 219,
+        "SUPPORTED": 1000,
+        "UNSUPPORTED": 674,
+        "CULTURAL_OVERGEN": 107
+      },
+      "source_origins": {
+        "hard_negative_contradicted": 100,
+        "natural_llm": 1724,
+        "hard_negative_cultural_overgen": 100,
+        "hard_negative_unsupported": 76
+      }
+    },
+    "test": {
+      "count": 2000,
+      "unique_topics": 36,
+      "labels": {
+        "UNSUPPORTED": 546,
+        "SUPPORTED": 1000,
+        "CONTRADICTED": 303,
+        "CULTURAL_OVERGEN": 151
+      },
+      "source_origins": {
+        "natural_llm": 1664,
+        "hard_negative_unsupported": 56,
+        "hard_negative_contradicted": 140,
+        "hard_negative_cultural_overgen": 140
+      }
+    }
+  },
+  "total_rows": 16000,
+  "topic_leakage_count": 0
+}

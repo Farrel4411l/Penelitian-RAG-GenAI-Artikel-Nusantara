@@ -207,3 +207,35 @@ Dokumen ini mencatat secara kronologis seluruh proses berpikir ilmiah, perubahan
 
 ### Langkah Berikutnya (Menunggu Konfirmasi Mulai Coding dari Peneliti)
 * Menunggu konfirmasi user atas seluruh dokumen v3.0 sebelum memulai **Fase 5A (`genre_purity_audit.py`)** dan **Fase 5B (`build_training_dataset.py --dry-run`)** serta pengecekan CUDA RTX 4070 lokal.
+
+---
+
+## [2026-12-02] Entry #07 — Tuntas Eksekusi Penuh v3.0: Audit Sub-Genre (`Fase 5A`), Dataset `NusantaraClaim-16K` (`Fase 5B`), Fine-Tuning 4 Backbone RTX 4070 (`Fase 6`), & End-to-End `S3-Surgical-Local` (`Fase 7`)
+
+### Kondisi & Progres Saat Ini
+1. **Audit Kemurnian Sub-Genre (`Fase 5A`, `src/evaluation/genre_purity_audit.py`, `$0` API):**
+   * Mengevaluasi `228` artikel / `1.211` paragraf *in-domain* (`2` refusal dilewati) menggunakan LOOCV *cosine similarity* (`paraphrase-multilingual-MiniLM-L12-v2`).
+   * **Hasil (`research/results/genre_purity_summary.json`):** `overall_primary_theme_match_rate = 0,9561`, `overall_mean_paragraph_purity = 0,8537`, `overall_multi_theme_overlap_rate = 0,4342`, `overall_mean_normalized_entropy = 0,2105`. Genre *Kuliner* (`100%` match, `88,04%` purity), *Sejarah* (`98,25%`, `90,76%`), *Wisata* (`94,83%`, `51,72%` overlap ke Sejarah `11,04%`), dan *Budaya* (`89,47%`, `56,14%` overlap ke Sejarah `16,39%`). Menghasilkan `human_eval_taskC_subgenre.csv` (`48` baris) + `human_eval_taskC_key.json` (private).
+2. **Konstruksi Dataset Latih `NusantaraClaim-16K` (`Fase 5B`, `src/evaluation/build_training_dataset.py`):**
+   * Dari `40.302` klaim unik bersih (`20` konflik dibuang), deduplikasi semantik (`<0,88`) menghasilkan `27.282` klaim (`18.914` positif + `8.368` negatif).
+   * Split **100% *Topic-Disjoint*** (`research/dataset_16k/dataset_card_stats.json`, **`topic_leakage_count = 0`**, **`total_rows = 16.000`**): `train = 12.000` (`166` topik), `val = 2.000` (`28` topik), `test = 2.000` (`36` topik *held-out*), plus `human_eval_taskA_gold_test.csv` (`420` baris) & `human_eval_taskA_v3_key.json` (private).
+3. **Pelatihan 4 Backbone Lokal pada RTX 4070 8GB (`Fase 6`, `src/evaluation/train_local_verifier.py`, `bf16` + *Temperature Scaling*):**
+   * `indobert-base-p1`: Best Epoch `4`, `val_macro_f1 = 0,7972`, `T = 1,5011` (`ECE 0,0848 -> 0,0189`), `660,5s`.
+   * `indobert-large-p1`: Best Epoch `2`, `val_macro_f1 = 0,8084`, `T = 1,0891` (`ECE 0,0322 -> 0,0218`), `2.610,0s`.
+   * `xlm-roberta-base`: Best Epoch `2`, `val_macro_f1 = 0,8009`, `T = 1,1907` (`ECE 0,0480 -> 0,0215`), `800,7s`.
+   * **`mdeberta-v3-base`:** Best Epoch `4`, **`val_macro_f1 = 0,8248`**, `T = 1,3005` (`ECE 0,0574 -> 0,0235`), `2.151,3s`.
+4. **Evaluasi Multi-Benchmark & Generalisasi `IndoNLI` (`Fase 7A`, `src/evaluation/evaluate_verifiers.py`):**
+   * **Held-Out Test (`N=2.000`):** **`mdeberta_v3_base`** mendominasi dengan **`4class_acc = 0,8230`**, **`4class_macro_f1 = 0,8070` (`[0,7888, 0,8251]`)**, **`nli_3class_macro_f1 = 0,8036`**, **`binary_macro_f1 = 0,8635`**, **`CULTURAL_OVERGEN F1 = 0,9408`**, latensi **`14,81 ms/klaim`**, McNemar vs zero-shot `mDeBERTa-XNLI` (`binary_macro_f1 = 0,7217`, `nli_3class = 0,5826`) **`p = 0,0`** (`398` vs `115`). Peringkat berikutnya: `indobert_large` (`0,7809`), `xlmr_base` (`0,7794`), `indobert_base` (`0,7732`, tercepat `3,42 ms`).
+   * **Eksternal `IndoNLI` (`test_lay 2.201` / `test_expert 2.984`):** Zero-shot `mDeBERTa-XNLI` meraih `0,8094 / 0,7752`, sedangkan model khusus RAG kami mendapat `0,4617 / 0,4417` (`mdeberta_v3_base`), `0,3576 / 0,3767` (`indobert_base`), `0,3296 / 0,3865` (`indobert_large`), `0,3414 / 0,3510` (`xlmr_base`) — dilaporkan jujur sebagai *task-distribution shift* antara kalimat pendek NLI dan klaim RAG multi-paragraf (*sejalan dengan MiniCheck EMNLP 2024*).
+   * **Suite Injeksi `N=200` + URL Guard:** **`mdeberta_v3_base`** meraih **`F1 = 0,8934`** (`Acc 0,8950`, `Spec 0,9100`, `100%` `cultural` & `citation_tamper`, `88%` `unsupported`, `64%` `contradicted`).
+5. **Integrasi End-to-End `S3-Surgical-Local` (`Fase 7B`, `36` Topik Held-Out):**
+   * Dieksekusi lewat `experiment_runner.py --held-out-only --verifier-checkpoint research/models/mdeberta_v3_base` (`s3_local_end2end.jsonl`), lalu dinilai dengan Judge `gpt-6-luna` (`108/108` Sync, `~$0,082`, `s3_local_evaluated_metrics.csv`) serta Local NLI Judge pada GPU CUDA (`s3_local_nli_scores.csv`).
+   * **Hasil (`s3_local_comparison_summary.json`):** **`S3-Surgical-Local` mencetak Faithfulness `0,9444`** (`v1 0,8984`) vs `S3-Surgical (API)` `0,8567` (**`+8,77 pp`**, Wilcoxon `$p = 0,000284$`), `S3-Prose` `0,7845` (**`+15,98 pp`**, $p = 7,5 \times 10^{-7}$), `B1` `0,7662` ($p = 0,000024$), `B2` `0,7640` ($p < 10^{-6}$). Pada Judge independen NLI `mDeBERTa`, **`S3-Surgical-Local = 0,6065`** vs `S3-Surgical (API) = 0,4944` (**`+11,20 pp`**). Menghilangkan **100% biaya API Checker (`-31,6%` token verifikasi: `6.826,1` vs `9.974,4`)**, dengan *trade-off* preservasi paragraf turun (`0,3259` vs `0,9380`) dan regresi `0,2073` karena verifikator lokal bertindak jauh lebih ketat.
+6. **Visualisasi Tambahan (`fig9–fig11`) & Pembaruan UI:** Merender 3 grafik 300 DPI tambahan di `visualize_results.py --v3` dan memperbarui `DOSPEM_BRIEF_SATSET.md`, `research/ui/index.html`, serta `README.md` publik.
+
+### Hambatan / Anomali Teknis & Solusi
+1. **`gpt-6-luna` Empty Output Batch (`batch_6b0fb93735848190b04b4b14b4390188`):** `914` request gagal mengembalikan teks akibat konsumsi *reasoning token* default pada OpenAI Batch. **Solusi:** Menambahkan subperintah `--step repair-sync --reasoning-effort none` di `build_training_dataset.py` yang memulihkan **`914/914` (`100%`)** secara akurat (`~$0,296`).
+2. **`mdeberta-v3-base` NaN Gradient & HF `kernels-community` 502 Error:** Checkpoint HF `microsoft/mdeberta-v3-base` memuat bobot berjenis `float16` asli sehingga memicu `AdamW` *gradient underflow/NaN* sejak *step* 1 di `transformers 5.25.0`, sementara modul `kernels` HF sempat melempar HTTP `502 Bad Gateway`. **Solusi:** Memaksa pemuatan bobot `dtype=torch.float32` + `use_kernels=False` + `torch.amp.autocast("cuda", dtype=torch.bfloat16)` + `HF_HUB_DISABLE_XET=1` di `train_local_verifier.py` dan `surgical_verifier.py` (serta CUDA `use_kernels=False` di `nli_judge.py` yang mempercepat inferensi NLI `>50x`).
+
+### Langkah Berikutnya (Fase 8 — Validasi Manusia & Naskah Final)
+* Membagikan 3 paket evaluasi manusia (*0% fabrikasi*: `Task A` klaim, `Task B` artikel *blind*, `Task C` audit sub-genre `48` topik) ke 2–3 rater kampus + Dospem (*Adjudicator*), lalu menjalankan `.\venv\Scripts\python.exe src/evaluation/statistical_analysis.py --human-irr --v3` untuk melampirkan **Cohen's $\kappa$ / Fleiss' $\kappa$** ke manuskrip IMRaD final.

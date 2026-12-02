@@ -1,0 +1,70 @@
+{
+  "arm_analyzed": "S3-Surgical",
+  "embedder_model": "paraphrase-multilingual-MiniLM-L12-v2",
+  "loocv_protocol": "Leave-One-Topic-Out centroids from frozen_corpus_250.jsonl",
+  "total_articles_evaluated": 228,
+  "skipped_refusal_articles": 2,
+  "total_paragraphs_evaluated": 1211,
+  "overall_primary_theme_match_rate": 0.9561,
+  "overall_mean_paragraph_purity": 0.8537,
+  "overall_multi_theme_overlap_rate": 0.4342,
+  "overall_mean_normalized_entropy": 0.2105,
+  "by_genre": {
+    "Wisata": {
+      "n_articles": 58,
+      "n_paragraphs": 308,
+      "primary_theme_match_rate": 0.9483,
+      "mean_paragraph_purity": 0.8348,
+      "multi_theme_overlap_rate": 0.5172,
+      "mean_normalized_entropy": 0.254,
+      "paragraph_theme_pct": {
+        "Wisata": 83.12,
+        "Kuliner": 1.95,
+        "Sejarah": 11.04,
+        "Budaya": 3.9
+      }
+    },
+    "Kuliner": {
+      "n_articles": 56,
+      "n_paragraphs": 301,
+      "primary_theme_match_rate": 1.0,
+      "mean_paragraph_purity": 0.8808,
+      "multi_theme_overlap_rate": 0.3929,
+      "mean_normalized_entropy": 0.2013,
+      "paragraph_theme_pct": {
+        "Wisata": 0.66,
+        "Kuliner": 88.04,
+        "Sejarah": 3.99,
+        "Budaya": 7.31
+      }
+    },
+    "Sejarah": {
+      "n_articles": 57,
+      "n_paragraphs": 303,
+      "primary_theme_match_rate": 0.9825,
+      "mean_paragraph_purity": 0.9033,
+      "multi_theme_overlap_rate": 0.2632,
+      "mean_normalized_entropy": 0.1259,
+      "paragraph_theme_pct": {
+        "Wisata": 6.93,
+        "Kuliner": 0.33,
+        "Sejarah": 90.76,
+        "Budaya": 1.98
+      }
+    },
+    "Budaya": {
+      "n_articles": 57,
+      "n_paragraphs": 299,
+      "primary_theme_match_rate": 0.8947,
+      "mean_paragraph_purity": 0.7969,
+      "multi_theme_overlap_rate": 0.5614,
+      "mean_normalized_entropy": 0.2598,
+      "paragraph_theme_pct": {
+        "Wisata": 3.01,
+        "Kuliner": 1.0,
+        "Sejarah": 16.39,
+        "Budaya": 79.6
+      }
+    }
+  }
+}
