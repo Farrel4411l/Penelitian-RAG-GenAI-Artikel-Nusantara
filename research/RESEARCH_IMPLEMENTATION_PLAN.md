@@ -1,130 +1,159 @@
-# Research Implementation Plan — Paper 1 (Target: Beyond SINTA 1 / Scopus Q1)
+# Research Implementation Plan v3.0 — Paper 1 (*Trainable ACV-RAG* & `NusantaraClaim-16K`)
 
-> **Status Dokumen:** `FASE 1–4 SELESAI (GATE 1–4 LULUS) — SIAP BIMBINGAN DOSPEM & FASE 5 HUMAN EVAL`  
+> **Status Dokumen:** **REVISI v3.0 TERKUNCI (2 Desember 2026)** — *Fase 0–4 Selesai (Gate 0–4 Lulus); Masuk Pivot v3.0 (Fase 5–9: Dataset Latih 16K + Audit Sub-Genre + Fine-Tuning 4 Backbone Lokal di RTX 4070 + Integrasi `S3-Surgical-Local` + Uji Kevalidasian Ulang)*.  
 > **Branch Aktif:** `research` (**0% menyentuh branch `main` dan sistem otomasi magang Travelista.id**)  
-> **Aturan Perubahan (*Change Control*):** Setiap perubahan keputusan, ruang lingkup, model, dataset, atau jadwal **WAJIB** memperbarui dokumen ini terlebih dahulu dan mencatat alasan serta dampaknya di [`research/logs.md`](./logs.md).
+> **Status Coding v3.0:** **BELUM MULAI** — seluruh kontrak dokumentasi & arsitektur coding dikunci di sini terlebih dahulu sebelum satu baris kode baru ditulis.  
+> **Aturan Perubahan (*Change Control*):** Setiap perubahan keputusan, ruang lingkup, model, dataset, anggaran, atau jadwal **WAJIB** memperbarui dokumen ini dan dicatat di [`research/logs.md`](./logs.md).
 
 ---
 
-## 1. Keputusan Strategis yang Sudah Dikunci (*Locked Decisions*)
+## 1. Keputusan Strategis yang Dikunci (*Locked Decisions v3.0*)
 
-| Aspek | Keputusan Final | Alasan Ilmiah & Praktis |
+| Aspek | Keputusan Final v3.0 | Alasan Ilmiah & Teknis |
 | :--- | :--- | :--- |
-| **Strategi Publikasi** | **2 Paper Terpisah** (masing-masing tajam & mendalam) | **Paper 1:** Fokus *Textual Long-Form RAG* (`ACV-RAG` + `NusantaraFact-250` + MAST Field Study).<br>**Paper 2:** Fokus *Multimodal Cultural & Visual Grounding* (`Image Hunter` + `Vision Reviewer`). Mencegah fokus melebar sekaligus menghasilkan 2 publikasi bereputasi. |
-| **Jalur Novelty Paper 1** | **Sweet Spot Q1+** (`ACV-RAG` + `NusantaraFact-250` + MAST Longitudinal Study) | Mengatasi kelemahan SOTA 2024–2026: *self-preference bias* (Panickssery et al., NeurIPS 2024; Wataoka et al., 2025), *confirmation bias* prosa utuh (*MARCH*, 2025/2026), *rewrite regression & token bloat* (*MAST*, Cemri et al., 2025), dan kontaminasi data Wikipedia. |
-| **Skala Benchmark** | **$N = 250$ Topik Terstratifikasi** (`NusantaraFact-250`, 5 strata) dengan **Desain *Two-Tier*** | Menyamai skala benchmark top-tier (*DeepMind SAFE / LongFact* = 250) sambil tetap realistis secara kuota API dan waktu eksekusi. |
-| **Strategi Biaya & API** | **Free-First Generation + Saldo OpenAI Eksisting (US\$5,00) via Batch API (Diskon 50%) + Local NLI (\$0)** | Tidak perlu top-up tambahan di awal. `gpt-6-luna` Batch API (\$0,05/1M in, \$0,25/1M out) menghabiskan < \$1,50 untuk seluruh 250 topik, menyisakan saldo untuk kalibrasi model frontier. OpenRouter tidak di-top-up dulu agar tidak tercampur dengan proyek lain. |
-| **Evaluasi Manusia** | **2–3 Penilai Independen Kampus (Non-Co-Author)** + **Dosen Pembimbing sebagai *Protocol Validator & Adjudicator*** | Mengatasi ketiadaan redaktur Travelista sambil tetap memenuhi etika Q1 (bebas *author bias*, valid dihitung **Cohen's $\kappa$ / Fleiss' $\kappa$**). Tugas dibuat ringan (~1,5 jam/orang via *claim-level micro-annotation*). |
-| **Target Timeline** | **6–7 Minggu (Quality-First)** | 1 bulan terlalu ketat untuk 250 topik di *free tier* + anotasi manusia + revisi Dospem. 6–7 minggu menjaga kualitas Q1 tanpa kompromi. |
+| **Arah Utama (Pivot Dospem)** | **Opsi A — *Trainable ACV-RAG*** (Dataset Latih + 4 Verifier Lokal + Bedah Paragraf) | Menjawab kritik Dospem bahwa "benchmark 250 topik saja meragukan adopsinya", sekaligus melampaui paper deteksi murni (*MiniCheck/RAGTruth*) lewat integrasi hilir *zero-regression surgical repair* (`$0` API Checker). |
+| **Dataset Latih Utama** | **`NusantaraClaim-16K`** (`~16.000` pasangan `(Bukti_Konteks, Klaim_Atomik)`, seimbang ~50:50, **Topic-Disjoint Split**) | Memanfaatkan **`39.432` klaim unik** yang sudah ada di disk hasil Fase 4 (`30.292` True, `9.140` False) + *semantic deduplication* + `~2.000` *hard negatives* terstruktur ala *MiniCheck* (skala setara **IndoNLI ~18K** & **RAGTruth ~18K**). |
+| **Skema Label (Terkunci)** | **Skema 2 — 4-Kelas Granular:**<br>`0: SUPPORTED`<br>`1: UNSUPPORTED`<br>`2: CONTRADICTED`<br>`3: CULTURAL_OVERGEN` | 1-ke-1 konsisten dengan rubrik validasi manusia Task A, memberi sinyal diagnostik ke *Surgical Patcher* (hapus vs koreksi fakta), dan dapat dipetakan deterministik ke **3-Kelas `IndoNLI`** (`0→Entailment`, `1→Neutral`, `2/3→Contradiction`) maupun **Biner Grounding** (`0` vs `{1,2,3}`). |
+| **4 Backbone Lokal (Wajib 4)** | 1. `indobenchmark/indobert-base-p1` (~124M)<br>2. `indobenchmark/indobert-large-p1` (~335M)<br>3. `FacebookAI/xlm-roberta-base` (~278M)<br>4. `microsoft/mdeberta-v3-base` (~278M) | Kontras ilmiah lengkap: *Monolingual Base vs Large* (efek skala Bahasa Indonesia) & *Multilingual XLM-R vs Disentangled Attention mDeBERTa-v3*, seluruhnya dilawan dengan *Zero-Shot `mDeBERTa-v3-xnli`* dan *Zero-Shot LLM API*. |
+| **Hardware Pelatihan** | **Laptop Lokal NVIDIA RTX 4070 (8GB VRAM)** — `bf16` + *gradient accumulation* + *gradient checkpointing* | 100% lokal, `$0` biaya GPU, tidak bergantung sesi Colab; estimasi ~10–25 menit per model (~1–1,5 jam total 4 model). |
+| **Uji Kevalidasian Ulang (3 Lapis)** | 1. **Audit Kemurnian Sub-Genre** (*Genre × Sub-Topic Purity Matrix* sesuai arahan Dospem)<br>2. **Validasi Manusia** (Cohen's $\kappa$ pada *Held-Out Gold Test Set* + sampel audit *Train Set* + sampel *Sub-Genre* + *Blind Article Task B*)<br>3. **Uji Eksternal `IndoNLI` (EMNLP 2021)** + Re-verifikasi Statistik (McNemar, Bootstrap CI, Friedman, Holm-Wilcoxon) | Mencegah *circular validation* (melatih & menguji hanya dari label LLM) dan membuktikan validitas eksternal di luar data buatan sendiri. |
+| **Kontrol Anggaran API** | Sisa saldo OpenAI eksisting **`~$2,61`** (dari `$5,00`; `$2,39` sudah terpakai di Fase 3–4) | Hanya dipakai untuk *re-labeling* 4-kelas pada subset klaim `False` (`~6.000–8.000` klaim pendek via Batch API) & *hard negatives*. **WAJIB cek estimasi biaya sebelum submit; jika diprediksi kurang, STOP dan lapor user sebelum mengeluarkan biaya baru.** |
+| **Referensi Jurnal Valid** | Prioritaskan **10 Paper *Peer-Reviewed* Top-Tier** (`IndoNLI`, `FActScore`, `RAGAS`, `Self-RAG`, `RAGTruth`, `MiniCheck`, `VeriScore`, `SAFE`, `Panickssery`, `MARCH`) + tambahan jurnal Scopus Q1 | Meminimalkan ketergantungan pada preprint arXiv/workshop (`MAST`, `Wataoka`, `CRAG` hanya sebagai pendukung sekunder). |
 
 ---
 
 ## 2. Aturan Anti-Drift & Isolasi Produksi (*Non-Negotiable Guardrails*)
 
 1. **Zero-Touch Production Rule:** Dilarang memodifikasi `main`, `src/automation/`, `run_daily_job.py`, `app.py`, `.github/workflows/daily_editorial.yml`, `src/agents/`, `src/retriever/`, `src/utils/`, `experiment_metrics.csv`, atau menulis baris baru ke tabel Supabase `daily_auto_articles`.
-2. **No Feature Creep:** Dilarang menambah fitur produk/UI/SEO/CMS pada branch `research`. Setiap modul di `src/evaluation/` hanya melayani eksperimen ilmiah Paper 1.
-3. **Strict Reproducibility:** Pada semua eksperimen terkontrol, *silent cross-provider failover* (`ResilientChatModel`) **dinonaktifkan**; model ID, `temperature`, prompt, *random seed*, dan *frozen corpus* dibekukan dan dicatat lengkap.
-4. **Budget & Key Isolation:**
-   - Buat **OpenAI Project terpisah** khusus penelitian (mis. `Research-ACV-RAG-250`) dengan API Key khusus dan *hard budget limit* **\$4,00** dari saldo \$5,00 yang ada.
-   - Jangan memakai API key OpenRouter yang dipakai bersama proyek lain tanpa *per-key credit limit* \$0 untuk proyek lama.
-5. **Gate-Controlled Scaling:** Dilarang menjalankan 250 topik penuh sebelum **Pilot Audit ($N=12$)** pada Fase 3 dinyatakan **GO**.
+2. **Zero-Leakage Topic Split Rule:** Pemisahan *Train / Validation / Held-Out Test* pada `NusantaraClaim-16K` **WAJIB 100% *topic-disjoint*** (berbasis `topic_id`, bukan *random row split*). Verifikasi otomatis `assert len(train_topics & test_topics) == 0` wajib lulus sebelum pelatihan dimulai.
+3. **Zero Fabricated Human Data Rule:** Label *Human Gold Test Set*, *Sub-Genre Human Sample*, dan *Blind Article Comparison* **tidak boleh diisi atau disimulasikan oleh AI**.
+4. **Hard Budget Gate Rule:** Setiap skrip yang memanggil OpenAI API wajib memiliki mode `--dry-run` yang mencetak estimasi token & USD secara eksplisit. Batas keras sisa saldo eksisting adalah **`$2,50`**; bila estimasi melebihi batas ini, wajib berhenti dan meminta konfirmasi user.
+5. **Reproducibility & Seed Lock:** Seluruh skrip training dan evaluasi mengunci `seed = 42` (`torch`, `numpy`, `random`), mencatat versi *checkpoint* HuggingFace, hiperparameter, serta hasil mentah JSON/CSV.
 
 ---
 
-## 3. Metode Usulan Paper 1: **ACV-RAG** (*Asymmetric Claim-Verified Corrective RAG with Surgical Patching*)
+## 3. Arsitektur Target v3.0: **`Trainable ACV-RAG` (`S3-Surgical-Local`)**
 
 ```mermaid
 flowchart TD
-    IN["Input Topik (NusantaraFact-250)"] --> S1["Stage 1: Hybrid Corrective Retrieval (BM25 + Dense RRF + Frozen Wiki ID + Context Grader)"]
-    S1 --> S2["Stage 2: Grounded Long-Form Writer (5-8 Paragraf + Inline Citations [1][2])"]
-    S2 --> S3["Stage 3: VeriScore-Style Claim Decomposer (Pisahkan Klaim Faktual vs Prosa Naratif)"]
-    S3 --> S4["Stage 4: Information-Asymmetric Cross-Model Checker (Model B != Model A, temp=0.0, Blind to Full Prose)"]
-    S4 --> DEC{"Ada Klaim Gagal?"}
-    DEC -- "Tidak (Semua SUPPORTED)" --> OUT["Final Verified Article + Claim-Level Audit JSON"]
-    DEC -- "Ya (UNSUPPORTED / CONTRADICTED / CULTURAL_OVERGEN)" --> S5["Stage 5: Localized Surgical Patcher + Zero-Regression Diff Guard"]
-    S5 --> S4
+    subgraph DATA["Fase 5–6: Konstruksi & Audit Dataset Latih (NusantaraClaim-16K)"]
+        RAW["39.432 Klaim Unik Disk (Fase 4) + 5.403 Frozen Chunks"] --> AUD["Audit Kemurnian Sub-Genre (Genre x Sub-Topic Purity)"]
+        RAW --> DEDUP["Evidence Alignment + Semantic Deduplication (< 0.88)"]
+        DEDUP --> LAB["4-Class Labeling (Subset False via Batch API) + ~2K Hard Negatives"]
+        LAB --> SPLIT["Strict Topic-Disjoint Split: Train (~12K) / Val (~2K) / Held-Out Test (~2K)"]
+    end
+
+    subgraph TRAIN["Fase 7: Fine-Tuning 4 Backbone Lokal (RTX 4070 8GB, bf16)"]
+        SPLIT --> M1["IndoBERT-base (124M)"]
+        SPLIT --> M2["IndoBERT-large (335M)"]
+        SPLIT --> M3["XLM-RoBERTa-base (278M)"]
+        SPLIT --> M4["mDeBERTa-v3-base (278M)"]
+        M1 & M2 & M3 & M4 --> EVAL["Evaluasi: Held-Out Test + 5-Class Injection + External IndoNLI (EMNLP 2021)"]
+    end
+
+    subgraph SYS["Fase 8: Integrasi End-to-End Trainable ACV-RAG (S3-Surgical-Local)"]
+        EVAL --> BEST["Pilih Verifier Lokal Terbaik ($0 API)"]
+        BEST --> ACV["Stage 4 Checker Lokal (4-Kelas: Hapus UNSUPPORTED, Koreksi CONTRADICTED/CULTURAL)"]
+        ACV --> PATCH["Stage 5 Surgical Paragraph Patcher + Zero-Regression Diff Guard"]
+        PATCH --> URL["Stage 6 Deterministic Footer URL Guard ($0)"]
+    end
 ```
 
-### Metrik Formal yang Diukur
-1. **Verifiable Atomic Precision ($\text{VAP}$):** $\frac{|C_{\text{supported}}|}{|C_{\text{verifiable}}|}$ (hanya menghitung klaim faktual terverifikasi ala *VeriScore*, bukan kalimat transisi naratif).
-2. **Inline Citation Precision & Recall:** Proporsi kalimat ber-sitasi `[i]` yang benar-benar di-entail oleh chunk sumber `i`, dan proporsi klaim faktual yang memiliki sitasi tepat.
-3. **Correction Efficacy ($\Delta$):** $\text{VAP}(\text{draft\_final}) - \text{VAP}(\text{draft\_v1})$.
-4. **Regression Rate ($\text{RR}$):** Persentase klaim yang awalnya `SUPPORTED` di Draf 1 namun rusak/hilang setelah revisi (membandingkan `S3-Prose` *full rewrite* vs `S3-Surgical`).
-5. **Surgical Edit Efficiency ($\text{SEE}$):** $\frac{\Delta \text{VAP}}{\Delta \text{Tokens}_{\text{revision}} / 1000}$ (efisiensi perbaikan fakta per 1.000 token tambahan).
-6. **Context Adherence Rate ($\text{CAR}$):** Kepatuhan sistem terhadap fakta baru pada subset *Counterfactual Context-Conflict* (membuktikan bebas *pretraining contamination*).
-7. **Honest Refusal Accuracy:** Akurasi penolakan jujur pada subset *Adversarial Out-of-Context*.
-8. **Retrieval Metrics Terpisah:** `Context Precision@k`, `Context Recall@k`, `MRR`, dan `NDCG@k`.
-9. **Reviewer Confusion Matrix:** `TP, FP, TN, FN, Precision, Recall, Specificity, F1` lintas 5 kelas halusinasi (*Numeric Shift, Entity Swap, Fabricated Claim, Citation Tamper, Cultural/Regional Over-generalization*).
+---
+
+## 4. Ringkasan Capaian Fase 0–4 (Arsip Terverifikasi — Tidak Dibuang)
+
+Seluruh hasil Fase 0–4 pada branch `research` (commit `04f20d8`–`e788221`) **dipertahankan penuh** sebagai *Frozen Corpus*, sumber ekstraksi klaim alami, dan *API Baselines*:
+* **Gate 1 (`frozen_corpus_250.jsonl`):** 250 topik (`5.403` chunks Wikipedia ID), `100%` topik *in-domain* punya $\ge 2$ sumber unik.
+* **Retrieval Gold (`N=40`, `k=10`):** `B2 Hybrid+CrossEncoder` (`P@10 = 0,9100`, `MRR = 0,9875`, `NDCG@10 = 0,9286`) vs `B1 Dense` (`0,5025 / 0,7750 / 0,5960`); *false refusal* turun `24,78%` $\rightarrow$ `0,43%–0,87%`.
+* **Tier 1 (`N=250 × 4 = 1.000` run) & Tier 2 7-Arm (`N=80 × 7 = 560` baris):** `S3-Surgical-API` memimpin signifikan (`0,8597` Tier 1, `0,8782` Tier 2, Friedman $\chi^2 = 226,91$, $p = 0,0$, `regression_rate = 0,93%`, `paragraph_preservation = 93,87%`) vs `B3 Self-RAG` (`0,8122`, `32,5%` regresi) dan `S3-Prose` (`0,8232`, `31,1%` regresi).
+* **Cross-Model `3×3` (`360` run) & 5-Class Injection (`200` kasus + URL Guard `18/18`):** Terbukti kelemahan *Zero-Shot NLI* lokal (`r = 0,5568`) sekaligus tingginya biaya token *API Checker* (`~15.169` token/artikel) — menjadi **motivasi empiris langsung bagi Pivot v3.0**.
+* **Inventaris Klaim Siap Olah di Disk (`$0`):** `48.741` klaim mentah $\rightarrow$ **`39.432` klaim unik terdeduplikasi ketat** (`30.292` `True`, `9.140` `False`, hanya `28` konflik) lintas 3 keluarga LLM (`gemini`, `gpt-oss`, `qwen`).
 
 ---
 
-## 4. Desain Korpus **`NusantaraFact-250`** & *Frozen Corpus Snapshot*
+## 5. Spesifikasi Arsitektur Coding v3.0 (Modul Terencana di `src/evaluation/`)
 
-| Strata | $N$ | Cakupan | Fungsi Pengujian |
-| :--- | :---: | :--- | :--- |
-| **1. Head / Popular Entities** | 100 | 25 per genre (*Wisata, Kuliner, Sejarah/Misteri, Budaya*) | Baseline performa entitas utama Nusantara. |
-| **2. Long-Tail Nusantara Entities** | 80 | 20 per genre — situs, hidangan, tradisi daerah berfrekuensi rendah | Uji ketahanan saat memori parametrik LLM lemah (*anti-contamination*). |
-| **3. Multi-Entity / Multi-Hop** | 30 | Sintesis komparatif 2–3 entitas Nusantara terkait | Uji sintesis lintas-sumber & *inline citation binding*. |
-| **4. Adversarial Out-of-Context** | 20 | Entitas fiktif / anakronistik di luar basis pengetahuan | Uji *Honest Refusal* vs halusinasi paksa. |
-| **5. Counterfactual Context-Conflict** | 20 | Konteks dengan 1–2 angka/tahun/entitas dimodifikasi terkontrol | Uji *Context Adherence Rate* (bukti kepatuhan pada RAG vs memori). |
-| **TOTAL** | **250** | Seimbang lintas wilayah Indonesia + *Frozen Corpus JSONL* | Kontribusi dataset publik (`CC-BY-SA 4.0`). |
+> **Penting:** Bagian ini adalah **kontrak desain kode** bagi tim dan asisten AI agar konsisten saat mulai coding nanti. Semua file baru hanya diletakkan di `src/evaluation/` dan keluaran data di `research/dataset_16k/` serta `research/results/`.
 
-> **Frozen Corpus Protocol:** Dokumen referensi untuk seluruh 250 topik ditarik **sekali** ke berkas lokal terbekukan (`research/frozen_corpus_250.jsonl`) sebelum eksperimen agar setiap arm diuji di atas bukti yang **100% identik dan *reproducible*** tanpa gangguan live scraping.
+### 5.1 Spesifikasi Data `NusantaraClaim-16K` (`research/dataset_16k/`)
+Setiap baris pada `train.jsonl`, `val.jsonl`, dan `test.jsonl` menggunakan skema JSON baku:
+```json
+{
+  "sample_id": "NC16K_00001",
+  "topic_id": "H_W01",
+  "genre": "Wisata & Destinasi (Travel)",
+  "sub_topic_aspect": "Sejarah & Misteri Lokal",
+  "strata": "head",
+  "split": "train",
+  "source_origin": "natural_llm | hard_negative_entity_swap | hard_negative_numeric | hard_negative_cultural",
+  "generator_model": "gemini-3.5-flash-lite",
+  "evidence_text": "Top-2/3 chunk paling relevan dari frozen_corpus_250.jsonl (<= 380 token)",
+  "claim_text": "Kalimat klaim atomik berbahasa Indonesia",
+  "label_4class": "SUPPORTED | UNSUPPORTED | CONTRADICTED | CULTURAL_OVERGEN",
+  "label_id": 0,
+  "label_3class_nli": "entailment | neutral | contradiction",
+  "label_binary": 1,
+  "rationale": "Alasan singkat verifikasi",
+  "human_verified": false
+}
+```
+* **Pemetaan Deterministik ke Evaluasi Lintas-Tugas:**
+  * **4-Kelas Native (`NusantaraClaim-16K`):** `0 = SUPPORTED`, `1 = UNSUPPORTED`, `2 = CONTRADICTED`, `3 = CULTURAL_OVERGEN`.
+  * **3-Kelas `IndoNLI` External Evaluation:** `0 → Entailment`, `1 → Neutral`, `{2, 3} → Contradiction` (dilaporkan juga metrik *Binary Grounding*: `{0}` vs `{1, 2, 3}`).
+* **Target Komposisi `~16.000` Pasangan Seimbang (`Topic-Disjoint`):**
+  * **Positif (`SUPPORTED`):** `~8.000` (`50%`) — disaring dari `30.292` klaim `True` alami setelah *semantic deduplication* (`cosine < 0,88` per topik).
+  * **Negatif (`~8.000` / `50%`):**
+    * `UNSUPPORTED` (alami tanpa bukti di konteks): `~3.500–4.000`
+    * `CONTRADICTED` (alami bertentangan + *hard negative* `entity_swap` & `numeric_shift`): `~2.500–3.000`
+    * `CULTURAL_OVERGEN` (alami + *hard negative* generalisasi budaya/wilayah Nusantara): `~1.500`
+  * **Alokasi Split Ketat (*Topic-Disjoint* berdasarkan `topic_id` terstratifikasi per genre & strata):**
+    * `Train`: `~170` topik (`~11.800–12.000` pasang)
+    * `Val`: `~25` topik (`~2.000` pasang)
+    * `Held-Out Test`: `~35` topik (`~2.000` pasang — termasuk subset **`300–400` klaim Gold Human-Verified**).
+
+### 5.2 Daftar 6 Modul Kode yang Akan Dibangun / Diperluas
+1. **`src/evaluation/genre_purity_audit.py` (BARU — Fase 5A):**
+   * Melakukan klasifikasi multi-aspek (*Wisata, Kuliner, Sejarah, Budaya*) pada level paragraf & klaim untuk seluruh artikel `ablation_runs.jsonl` dan `frozen_corpus_250.jsonl` menggunakan embedding/zero-shot classifier lokal (`$0` API) + ekspor lembar validasi manusia (`Task C`).
+   * Output: `research/results/genre_purity_summary.json`, `genre_subtopic_matrix.csv`, `human_eval_taskC_subgenre.csv`, dan grafik *Genre × Sub-Topic Purity Heatmap*.
+2. **`src/evaluation/build_training_dataset.py` (BARU — Fase 5B):**
+   * Mengekstrak `39.432` klaim unik dari `batch_outputs.jsonl`, `tier2_batch_outputs.jsonl`, `cross_model_sync_outputs.jsonl`, membuang `28` konflik, menautkan ke *top-relevant chunks* (BM25 + Dense local alignment agar pas di `512` token), menjalankan *semantic deduplication*, menyediakan `--dry-run` biaya OpenAI Batch untuk klasifikasi 4-kelas subset `False` + sintesis *hard negatives* terstruktur, lalu mengunci *topic-disjoint split* dengan *assert zero overlap*.
+   * Output: `research/dataset_16k/{train,val,test}.jsonl`, `dataset_card_stats.json`, `human_eval_taskA_gold_test.csv` (subset uji + sampel audit *train*).
+3. **`src/evaluation/train_local_verifier.py` (BARU — Fase 6):**
+   * Trainer PyTorch / HuggingFace Transformers untuk **4 backbone lokal** pada **RTX 4070 8GB VRAM**:
+     * `indobenchmark/indobert-base-p1` (`bf16`, `bs=8`, `grad_accum=4`, `lr=2e-5`)
+     * `indobenchmark/indobert-large-p1` (`bf16`, `bs=4`, `grad_accum=8`, `gradient_checkpointing=True`, `lr=1.5e-5`)
+     * `FacebookAI/xlm-roberta-base` (`bf16`, `bs=8`, `grad_accum=4`, `lr=2e-5`)
+     * `microsoft/mdeberta-v3-base` (`bf16`, `bs=8`, `grad_accum=4`, `lr=2e-5`)
+   * Dilengkapi *class-weighted Cross-Entropy / Focal Loss* untuk menjaga recall kelas minoritas (`CULTURAL_OVERGEN`), *early stopping* berbasis Val Macro-F1, *temperature scaling* (kalibrasi ECE), dan penyimpanan *checkpoint* di `research/models/<backbone>/` (di-`.gitignore` agar bobot ratusan MB tidak membebani Git).
+4. **`src/evaluation/evaluate_verifiers.py` (BARU — Fase 6/7):**
+   * Mengevaluasi keempat model terlatih vs *Zero-Shot* `mDeBERTa-v3-xnli` vs *Zero-Shot LLM API* pada:
+     1. `NusantaraClaim-16K` *Held-Out Test Set* (4-kelas & biner),
+     2. *Human-Validated Gold Test Set* (anti *circular validation*),
+     3. `hallucination_injection_results.csv` (5 kelas halusinasi, `N=200`),
+     4. **External Benchmark `IndoNLI` (EMNLP 2021)** (`test_lay` & `test_expert` dari HuggingFace `indonli`).
+   * Menjalankan **uji signifikansi McNemar berpasangan** + **Bootstrap 95% CI** + kurva kalibrasi ECE & latensi inferensi (ms/klaim di RTX 4070).
+5. **Pembaruan `src/evaluation/surgical_verifier.py` & `experiment_runner.py` (Fase 7):**
+   * Menambahkan opsi `--checker-mode local_verifier --verifier-checkpoint <best_model>` sehingga menghasilkan arm baru **`S3-Surgical-Local`** (`$0` API Checker!) yang tetap memakai **Localized Surgical Patcher** (berbasis sinyal 4-kelas: *hapus* untuk `UNSUPPORTED`, *koreksi entitas/budaya* untuk `CONTRADICTED`/`CULTURAL_OVERGEN`) + **Zero-Regression Diff Guard** + **Footer URL Guard**.
+   * Menjalankan uji *end-to-end* pada *Held-Out Test Topics* (+ subset matched 80 topik) untuk perbandingan langsung melawan `S3-Surgical-API`, `S3-Prose`, `B3`, `B2`, `B1`, dan `B0`.
+6. **Pembaruan `src/evaluation/statistical_analysis.py` & `visualize_results.py` (Fase 8):**
+   * Menambahkan *McNemar test*, perhitungan **Cohen's $\kappa$ / Fleiss' $\kappa$** untuk Task A (4-kelas), Task B (*blind article*), dan Task C (*sub-genre purity*), serta visualisasi 300 DPI tambahan (*Genre × Sub-Topic Purity Heatmap*, *4-Backbone Comparison + IndoNLI External Generalization Bar*, *Pareto Token/Cost–Faithfulness `S3-Surgical-Local` vs `API`*).
 
 ---
 
-## 5. Matriks Eksperimen *Two-Tier* & Estimasi Biaya Riil
+## 6. Peta Jalan Eksekusi & *Go/No-Go Quality Gates* (Fase 0–9)
 
-### 5.1 Alokasi Arm Eksperimen
-* **Tier 1 — Primary Head-to-Head (Penuh $N = 250$ topik = 1.000 artikel):**
-  1. `B1` — Standard Dense RAG (`pgvector` / dense top-$k$ saja, single-pass).
-  2. `B2` — Hybrid BM25 + Dense RRF + Cross-Encoder Reranker (`bge-reranker-v2-m3` / lokal, single-pass, non-agentic).
-  3. `S3-Prose` — Cross-Model Full-Prose Multi-Agent RAG (arsitektur eksisting, *full rewrite*).
-  4. `S3-Surgical` — **Proposed ACV-RAG** (asimetris per klaim + *surgical patching* + *zero-regression guard*).
-* **Tier 2 — Deep Ablation, Iso-Budget, & Cross-Model Sensitivity ($N = 80$ topik terstratifikasi = 20 per strata/genre):**
-  1. `B0` — Zero-Shot LLM (tanpa RAG).
-  2. `B3` — Compute-Matched *Best-of-N* ($N=3$ draf + selector, anggaran token setara `S3-Surgical`).
-  3. `S2` — Single-Model Self-Reflection (Writer = Reviewer, mengukur *self-preference bias*).
-  4. **Cross-Model Compatibility Matrix ($3 \times 3$ pada $N=40$):** `Gemini Flash` $\times$ `Cohere Command A+` $\times$ `Groq GPT-OSS 120B`.
-  5. **Hallucination Injection Test ($200$ kasus):** 100 clean + 100 perturbed lintas 5 kategori halusinasi.
-
-### 5.2 Rencana Anggaran (Target Total Pengeluaran Baru: **\$0** — Memakai Saldo Eksisting US\$5,00)
-* **Generasi (`Writer` & `Reviewer`):** **\$0** — menggunakan *Free Tier* Gemini Flash + Groq + Cohere dengan *auto-resume* ter-pacing (40–60 topik/hari).
-* **Judge 1 (Independent Frontier LLM via OpenAI Batch API — Diskon 50%):**
-  - Model utama evaluasi penuh (~1.240 artikel + ~500 `draft_v1` + 200 injeksi $\approx$ 10M input + 1,5M output token):
-    - **`gpt-6-luna` Batch API** (\$0,05/1M in, \$0,25/1M out): estimasi **~\$0,88 – \$1,20**! *(Alternatif: `gpt-4o-mini` Batch = ~\$1,30 – \$1,80)*.
-  - Model kalibrasi kelas tinggi pada subset $N=60\text{–}80$ (mis. `gpt-6.1-terra` / `gpt-6.2-sol` / `gpt-4o` Batch): estimasi **~\$1,50 – \$2,50**.
-  - **Total estimasi pemakaian OpenAI:** **~\$2,50 – \$3,70** (masih aman di bawah saldo **US\$5,00** yang sudah Anda miliki!).
-* **Judge 2 (Non-LLM Entailment Verifier Lokal):** **\$0** — `MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7` berjalan lokal/Colab.
-* **Opsi Cadangan (Hanya Jika Dibutuhkan di Fase 4):** Jika *free tier* generasi terasa terlalu lambat, top-up \$10 di OpenRouter (wajib pisahkan API key dengan *credit limit* \$0 untuk proyek lama agar saldo tidak tersedot!).
-
----
-
-## 6. Protokol Evaluasi Manusia (*Campus Independent Raters + Dospem Adjudicator*)
-
-* **Penilai Independen (Non-Co-Author):** 2–3 orang dari lingkungan kampus (asisten lab / mahasiswa tingkat akhir Informatika / Jurnalistik / Ilmu Komunikasi / Sastra Indonesia).
-* **Peran Dosen Pembimbing:** *Protocol Validator* (memvalidasi rubrik & 10 sampel kalibrasi awal) + *Adjudicator* (memutus *tie-break* pada klaim yang tidak disepakati penilai independen).
-* **Desain Beban Kerja Ringan (~90 menit/penilai):**
-  1. **Task A — Claim-Level Grounding (240 klaim terstratifikasi):** 1 klaim vs 1 paragraf bukti $\rightarrow$ pilih `SUPPORTED` / `UNSUPPORTED` / `CONTRADICTED` / `CULTURAL_OVERGEN` (~40 menit). Output: **Cohen's $\kappa$ / Fleiss' $\kappa$** + kalibrasi akurasi *Dual-Judge* (F1 & Spearman $\rho$ terhadap *Human Gold Standard*).
-  2. **Task B — Blind Article Comparison (24 pasang `B1`/`S3-Prose` vs `S3-Surgical`):** Penilaian skala Likert 1–5 untuk *Factual Trust*, *Indonesian Fluency*, *Citation Quality*, dan *Publishability* (~45 menit).
-
----
-
-## 7. Jadwal Pelaksanaan 6–7 Minggu (*Quality-First Roadmap*) & *Go/No-Go Gates*
-
-| Fase | Rentang Waktu | Aktivitas Utama (Branch `research`) | Output Kunci | *Go / No-Go Quality Gate* |
+| Fase | Status | Aktivitas Utama (Branch `research`) | Output Kunci | *Go / No-Go Quality Gate* |
 | :---: | :---: | :--- | :--- | :--- |
-| **Fase 0** | **Minggu 1 (Hari 1–3)** | Konsultasi Dospem pakai dokumen ini; kunci RQ, peran *Adjudicator*, & rekrut 2–3 rater kampus; siapkan OpenAI Project cap \$4,00. | Persetujuan Dospem tercatat di `logs.md` | **GATE 0:** Dospem menyetujui desain `ACV-RAG`, `NusantaraFact-250`, dan skema human eval. |
-| **Fase 1** | **Minggu 1–2 (Hari 4–8)** | Kurasi 250 topik (5 strata) + bangun *Frozen Corpus Snapshot* (`frozen_corpus_250.jsonl`) + 40 *gold retrieval labels* + 20 *counterfactual contexts*. | `benchmark_250.json`, `frozen_corpus_250.jsonl` | **GATE 1:** 100% topik *in-domain* punya $\ge 2$ sumber valid di frozen corpus; 0 duplikat; strata seimbang. |
-| **Fase 2** | **Minggu 2 (Hari 9–14)** | Coding terisolasi di `src/evaluation/`: `B2` (BM25+Dense+Reranker), `B3` (Best-of-N), `surgical_verifier.py` (`ACV-RAG`), OpenAI Batch API runner, NLI lokal `mDeBERTa`, + kelas halusinasi ke-5. | Kode evaluasi + *unit tests* lulus | **GATE 2:** `git diff main` pada folder produksi = **0 baris**; semua tes offline lulus 100%. |
-| **Fase 3** | **Minggu 3 (Hari 15–17)** | **PILOT RUN ($N=12$ topik lintas semua strata & arm)** + Batch Judge uji coba + audit manual output, parsing JSON, *regression rate*, dan biaya token riil. | `research/results/pilot_audit.md` | **GATE 3 (KRITIS):** Error parsing $< 2\%$, 0 failover siluman, proyeksi biaya 250 topik $< \$4{,}00$. |
-| **Fase 4** | **Minggu 3–5 (Hari 18–31)** | Eksekusi penuh **Tier 1 ($N=250$)** + **Tier 2 ($N=80$)** + **Cross-Model $3\times3$ ($N=40$)** + **Hallucination Injection ($200$ kasus)** dengan *auto-resume* terjadwal + *Dual-Judge* (`OpenAI Batch` + `mDeBERTa`). | `evaluated_metrics_250.csv`, `injection_cm.json` | **GATE 4:** Kelengkapan data $\ge 98\%$; seluruh skor `v1` vs `final` terekam lengkap. |
-| **Fase 5** | **Minggu 5–6 (Hari 32–38)** | Jalankan **Human Micro-Annotation** (240 klaim + 24 pasang) $\rightarrow$ hitung $\kappa$ & kalibrasi Judge $\rightarrow$ jalankan uji statistik (*Friedman, Wilcoxon + Holm-Bonferroni, Cliff's $\delta$, Bootstrap CI*) + **MAST Failure Taxonomy** ($N=60$ produksi + eksperimen) + 5 figur 300 DPI. | `statistical_report.json`, `human_irr.json`, `figures/` | **GATE 5:** Human IRR $\kappa \ge 0{,}65$; uji statistik signifikan & terverifikasi dari CSV. |
-| **Fase 6** | **Minggu 6–7 (Hari 39–49)** | Penulisan naskah penuh IMRaD (sesuai template jurnal target), *internal review* & revisi Dospem, rilis *Open Science Package* (`NusantaraFact-250` + kode reproduksibilitas), dan *submission*. | Manuskrip siap *submit* + rilis Zenodo/GitHub | **GATE 6:** 100% angka di teks/tabel cocok dengan CSV; *self-check* anti-rejection Q1 lulus. |
+| **Fase 0–4** | **SELESAI** | Isolasi repo, `frozen_corpus_250`, Pilot `N=12`, Tier 1 (`1.000`), Tier 2 (`560`), Cross-Model `3×3` (`360`), Injeksi (`200`), MAST (`60`), 3-Judge (`$2,39`). | Seluruh data mentah & `39.432` klaim unik di disk | **GATE 0–4 LULUS** (tercatat di `logs.md` Entry #01–#05). |
+| **Fase 5A** | **SIAP MULAI** | **Audit Kemurnian Sub-Genre** (`genre_purity_audit.py`) pada artikel & korpus beku + ekspor sampel validasi manusia Task C. | `genre_purity_summary.json`, `genre_subtopic_matrix.csv`, heatmap | **GATE 5A:** Matriks komposisi 4×4 & skor *Purity/Entropy* tervalidasi; bebas bias *prompting*. |
+| **Fase 5B** | **TERENCANA** | **Konstruksi Dataset Latih `NusantaraClaim-16K`** (`build_training_dataset.py`): *evidence alignment*, *semantic dedup*, *dry-run* estimasi biaya, 4-kelas Batch labeling + *hard negatives*, *topic-disjoint split*. | `research/dataset_16k/{train,val,test}.jsonl`, `dataset_card_stats.json` | **GATE 5B:** `len(train_topics & test_topics) == 0`; keseimbangan kelas valid; biaya API $\le$ sisa saldo (atau sudah dikonfirmasi user). |
+| **Fase 6** | **TERENCANA** | **Pre-flight CUDA RTX 4070 + Fine-Tuning 4 Backbone Lokal** (`train_local_verifier.py`): `IndoBERT-base`, `IndoBERT-large`, `XLM-R-base`, `mDeBERTa-v3-base` (`bf16`). | 4 model *checkpoint* + `verifier_training_logs.json` | **GATE 6:** 0 OOM pada RTX 4070 8GB; seluruh 4 backbone konvergen & melampaui *Zero-Shot* `mDeBERTa-v3-xnli` pada Val Macro-F1. |
+| **Fase 7** | **TERENCANA** | **Evaluasi Multi-Benchmark & Integrasi `S3-Surgical-Local`:** Uji 4 model pada *Held-Out Test*, 5-Class Injection, & **External `IndoNLI`**; pasang verifier terbaik ke `ACV-RAG` (`S3-Surgical-Local`) + ukur penghematan token/biaya. | `verifier_benchmark_results.json`, `indonli_generalization.json`, `s3_local_end2end.jsonl` | **GATE 7:** McNemar $p < 0{,}05$ vs *zero-shot*; skor `IndoNLI` terverifikasi; `S3-Surgical-Local` memangkas token Checker & menjaga regresi $< 2\%$. |
+| **Fase 8** | **TERENCANA** | **Uji Kevalidasian Ulang Manusia & Statistik Final:** Eksekusi anotasi kampus Task A (Gold Test + Audit Train), Task B (*blind article*), Task C (*sub-genre*), adjudikasi Dospem, hitung $\kappa$, re-verifikasi statistik, & render grafik 300 DPI v3.0. | `human_irr_v3.json`, `statistical_report_v3.json`, grafik 300 DPI | **GATE 8:** Human IRR $\kappa \ge 0{,}70$; 0% data manusia difabrikasi; 100% angka sinkron dengan CSV/JSON. |
+| **Fase 9** | **TERENCANA** | Penulisan manuskrip IMRaD v3.0 (dengan 10+ referensi top-tier + jurnal Q1), update repositori publik (`Penelitian-RAG-GenAI-Artikel-Nusantara`), & *submission*. | Manuskrip siap *submit* + rilis dataset latih & model | **GATE 9:** Lulus *self-check* anti-rejection SINTA 1 / Scopus Q1. |
 
 ---
 
-## 8. Peta Jalan Paper 2 (Disimpan Terpisah Setelah Paper 1 Selesai)
-* **Fokus:** *Multimodal Cultural & Visual Grounding for Indonesian Heritage Digital Media* (`src/automation/image_hunter.py` + `src/automation/vision_reviewer.py`).
-* **Rencana Komponen Utama:** Korpus 150–200 pasangan teks–gambar warisan budaya Nusantara berlabel 4 jenis korupsi visual (*AI-slop*, *watermark*, *wrong Indonesian landmark*, *foreign stock*), evaluasi komparatif *CLIP/SigLIP vs Pixel Heuristics vs Multimodal VLM Verifier*, serta analisis biaya–kualitas konversi 16:9 WebP di produksi.
-* **Aturan:** Belum dieksekusi sampai Paper 1 mencapai tahap *submitted* agar tidak memecah fokus.
+## 7. Peta Jalan Paper 2 (Tetap Terpisah Setelah Paper 1)
+* **Fokus:** *Multimodal Cultural & Visual Grounding for Indonesian Heritage Digital Media* (`image_hunter.py` + `vision_reviewer.py`) — belum disentuh hingga Paper 1 selesai.

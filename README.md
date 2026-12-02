@@ -7,6 +7,9 @@
 [![Human Eval](https://img.shields.io/badge/Human_Eval-Siap_Edar_(0%25_Fabrikasi)-b45309)]()
 [![Repo Policy](https://img.shields.io/badge/Isolasi-Zero_Internship_Prod_Code-0f172a)]()
 
+
+> **Update v3.0 (2 Des 2026 — Pivot Bimbingan Dospem):** Rencana riset baru saja disinkronkan ke **Trainable ACV-RAG & Dataset Latih `NusantaraClaim-16K` (4-Kelas)** untuk *fine-tuning* 4 backbone encoder lokal (`IndoBERT-base/large`, `XLM-R-base`, `mDeBERTa-v3-base`), *Sub-Genre Purity Audit*, dan validasi eksternal ke `IndoNLI`. Lihat [`RESEARCH_IMPLEMENTATION_PLAN.md`](./research/RESEARCH_IMPLEMENTATION_PLAN.md) & [`logs.md`](./research/logs.md) (Entry #06).
+
 Repositori ini berisi **benchmark evaluasi, korpus terbekukan (*frozen corpus*), implementasi algoritma verifikasi (`ACV-RAG`), log eksperimen mentah (`1.600+` run), skrip uji statistik, grafik `300 DPI`, serta UI/UX eksplorer riset interaktif**.  
 *(Seluruh kode aplikasi produksi/magang di luar ruang riset—seperti webhook CMS, scheduler, dan `.env`—sengaja tidak disertakan untuk isolasi penuh dan kerahasiaan mitra.)*
 

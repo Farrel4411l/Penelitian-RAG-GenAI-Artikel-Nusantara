@@ -169,3 +169,41 @@ Dokumen ini mencatat secara kronologis seluruh proses berpikir ilmiah, perubahan
 
 ### Langkah Berikutnya (Fase 5 Human Eval & Fase 6 Penulisan)
 * Minta persetujuan Dospem pagi ini atas `DOSPEM_BRIEF_SATSET.md` dan paket *Human Evaluation* (`Task A & B`), lalu distribusikan ke **2–3 penilai independen kampus** (~90 menit/penilai) dan jalankan `python src/evaluation/statistical_analysis.py --human-irr` setelah anotasi terkumpul.
+
+
+---
+
+## [2026-12-02] Entry #06 — Bimbingan Dospem & Pivot Strategis v3.0: Dari "Benchmark" ke Dataset Latih `NusantaraClaim-16K`, *Trainable ACV-RAG* (4 Backbone Lokal RTX 4070), Audit Sub-Genre, & Validasi Referensi
+
+### Catatan Bimbingan Dosen Pembimbing
+1. **Pergeseran Posisi Data (Benchmark $\rightarrow$ Dataset Latih):** Dospem menilai memposisikan `NusantaraFact-250` semata sebagai *"benchmark baru"* berisiko diragukan tingkat adopsinya di komunitas; Dospem menyarankan mengolahnya menjadi **dataset latih (*training corpus*)** agar dampak kontribusinya terukur langsung melalui pelatihan model nyata.
+2. **Mandat Uji Kevalidasian Ulang (3 Lapis):**
+   * Validasi ulang isi & label oleh pakar/rater manusia (**Cohen's $\kappa$ / Fleiss' $\kappa$**).
+   * Validasi ulang metode & perhitungan statistik formal.
+   * **Audit Kemurnian Sub-Genre (*Genre × Sub-Topic Purity*):** Memetakan apakah artikel dalam satu genre (misalnya *Wisata* / *Kuliner*) benar-benar dominan mengusung tema utamanya atau tercampur sub-tema lain (*Sejarah*, *Budaya*), untuk mencegah *confounding bias* sekaligus membuktikan secara empiris mengapa verifikasi harus bekerja pada level **klaim atomik**.
+3. **Audit Kevalidan Jurnal Referensi:** Dilakukan verifikasi publikasi seluruh referensi utama:
+   * **10 Referensi *Peer-Reviewed* Top-Tier Terverifikasi:** `IndoNLI` (Mahendra et al., **EMNLP 2021**), `FActScore` (Min et al., **EMNLP 2023**), `RAGAS` (Es et al., **EACL 2024**), `Self-RAG` (Asai et al., **ICLR 2024**), `RAGTruth` (Niu et al., **ACL 2024**), `MiniCheck` (Tang et al., **EMNLP 2024**), `VeriScore` (Song et al., **Findings of EMNLP 2024**), `SAFE` (Wei et al., **NeurIPS 2024**), `Self-Preference Bias` (Panickssery et al., **NeurIPS 2024**), dan `MARCH` (Qwen Team & CUHK-SZ, **ACL 2026**).
+   * **3 Referensi Sekunder (Workshop/Preprint — Dibatasi Sebagai Pendukung):** `MAST` (`arXiv:2503.13657`, *ICLR 2025 Building Trust Workshop*), `Wataoka et al.` (`arXiv:2410.21819`, *NeurIPS 2024 Workshop*), `CRAG` (`arXiv:2401.15884`).
+
+### Audit Inventaris Data & Hardware Eksisting (Read-Only Check)
+* **Inventaris Klaim Atomik di Disk (Hasil Fase 4, `$0` biaya baru):** Ditemukan **`48.741` klaim mentah** di 5 file output judge; setelah deduplikasi ketat global pada 3 file utama (`batch_outputs.jsonl`, `tier2_batch_outputs.jsonl`, `cross_model_sync_outputs.jsonl`), tersedia **`39.432` klaim unik** (**`30.292` `True`** + **`9.140` `False`**, hanya `28` konflik) di atas **`5.403` chunks** korpus beku — sangat memadai untuk disaring menjadi **`~16.000` pasangan bersih & seimbang**.
+* **Hardware Pelatihan Lokal:** Laptop peneliti memiliki **NVIDIA RTX 4070 (8GB VRAM)** yang mendukung `bf16` (*Ada Lovelace*) — kuat melatih model *encoder* `124M–335M` secara lokal dalam ~10–25 menit/model tanpa bergantung sesi Colab.
+* **Sisa Anggaran OpenAI:** **`~$2,61`** dari `$5,00` (`$2,39` sudah terpakai di Fase 3–4). Wajib `--dry-run` estimasi biaya sebelum submit Batch API dan berhenti/melapor ke peneliti jika diproyeksikan kurang.
+
+### Keputusan Final v3.0 yang Dikunci (Seluruh Dokumen Perencanaan Diperbarui Sebelum Coding!)
+1. **Arah Riset:** **Opsi A — *Trainable ACV-RAG*** (Konstruksi Dataset Latih `NusantaraClaim-16K` $\rightarrow$ *Fine-Tuning* 4 Backbone Lokal $\rightarrow$ Uji Eksternal `IndoNLI` $\rightarrow$ Integrasi Verifier Terbaik `$0` API ke dalam `S3-Surgical-Local` + *Zero-Regression Diff Guard* + *Footer URL Guard*). Seluruh hasil Fase 1–4 tetap dipertahankan sebagai *Frozen Corpus*, sumber ekstraksi klaim, & *API Baseline*.
+2. **Skema Label:** **Skema 2 (4-Kelas Granular)** — `0: SUPPORTED`, `1: UNSUPPORTED`, `2: CONTRADICTED`, `3: CULTURAL_OVERGEN` (dengan pemetaan deterministik ke 3-kelas `IndoNLI` & biner *grounding*), split wajib **100% *Topic-Disjoint*** (`assert len(train_topics & test_topics) == 0`).
+3. **4 Backbone Lokal Terkunci (Wajib 4):**
+   1. `indobenchmark/indobert-base-p1` (~124M)
+   2. `indobenchmark/indobert-large-p1` (~335M)
+   3. `FacebookAI/xlm-roberta-base` (~278M)
+   4. `microsoft/mdeberta-v3-base` (~278M)
+4. **Dokumen yang Telah Disinkronkan ke v3.0 (0 Baris Kode Baru Ditulis):**
+   * `research/RESEARCH_BLUEPRINT_SINTA1.md` (v3.0 — RQ1–RQ5, Novelty, Audit 10 Referensi Top-Tier, IMRaD v3.0)
+   * `research/RESEARCH_IMPLEMENTATION_PLAN.md` (v3.0 — Kontrak skema JSON `NusantaraClaim-16K`, spesifikasi 6 modul coding `src/evaluation/`, Roadmap Fase 5–9 & Gates 5A–9)
+   * `research/EXPERIMENT_GUIDE.md` (v3.0 — Runbook pre-flight CUDA RTX 4070 & CLI Fase 5–8)
+   * `research/HUMAN_EVALUATION_RUBRIC.md` (v3.0 — Protokol 3-Task: Task A Gold Test + Audit Train, Task B Blind Article, Task C Sub-Genre Purity)
+   * `research/logs.md` (Entry #06 ini)
+
+### Langkah Berikutnya (Menunggu Konfirmasi Mulai Coding dari Peneliti)
+* Menunggu konfirmasi user atas seluruh dokumen v3.0 sebelum memulai **Fase 5A (`genre_purity_audit.py`)** dan **Fase 5B (`build_training_dataset.py --dry-run`)** serta pengecekan CUDA RTX 4070 lokal.
