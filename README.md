@@ -9,9 +9,9 @@
 [![Repo Policy](https://img.shields.io/badge/Isolasi-Zero_Internship_Prod_Code-0f172a)]()
 
 
-> **Update v3.0 (2 Des 2026 — Pivot Bimbingan Dospem Tuntas):** Seluruh eksperimen **Fase 5A–7B** telah selesai dieksekusi: **Audit Kemurnian Sub-Genre** (`228` artikel / `1.211` paragraf), pembangunan dataset latih **`NusantaraClaim-16K`** (`12.000 / 2.000 / 2.000`, `0` *topic leakage*), *fine-tuning* **4 backbone encoder lokal** pada RTX 4070 (`bf16`), uji eksternal **`IndoNLI`**, serta integrasi end-to-end **`S3-Surgical-Local` (`$0` Checker API, `0.9444` Faithfulness)**. Lihat [`DOSPEM_BRIEF_SATSET.md`](./research/results/DOSPEM_BRIEF_SATSET.md) & [`logs.md`](./research/logs.md) (Entry #07).
+> **Update v3.0 (Des 2026 — Pembaruan Arah Riset Sesuai Arahan Dosen):** Seluruh eksperimen **Fase 5A–7B** telah selesai dieksekusi: **Audit Kemurnian Sub-Genre** (`228` artikel / `1.211` paragraf), pembangunan dataset latih **`NusantaraClaim-16K`** (`12.000 / 2.000 / 2.000`, `0` *topic leakage*), *fine-tuning* **4 backbone encoder lokal** pada RTX 4070 (`bf16`), uji eksternal **`IndoNLI`**, serta integrasi end-to-end **`S3-Surgical-Local` (`$0` Checker API, `0.9444` Faithfulness)**. Lihat [`RINGKASAN_PENELITIAN_DOSEN.md`](./research/results/RINGKASAN_PENELITIAN_DOSEN.md) & [`logs.md`](./research/logs.md) (Entry #07).
 
-Repositori ini berisi **benchmark evaluasi, korpus terbekukan (*frozen corpus*), dataset latih 4-kelas `NusantaraClaim-16K`, implementasi algoritma verifikasi (`ACV-RAG` + *Local Verifier*), log eksperimen mentah, skrip pelatihan & uji statistik, `11` grafik `300 DPI`, serta UI/UX eksplorer riset interaktif**.  
+Repositori ini berisi **dataset latih 4-kelas `NusantaraClaim-16K`, korpus terbekukan (*frozen corpus*), benchmark evaluasi, implementasi algoritma verifikasi (`ACV-RAG` + *Local Verifier*), log eksperimen mentah, skrip pelatihan & uji statistik, `11` grafik `300 DPI`, serta UI/UX eksplorer riset interaktif**.  
 *(Seluruh kode aplikasi produksi/magang di luar ruang riset—seperti `app.py`, `src/automation/`, webhook CMS, model weights biner, kunci *blind human eval*, dan `.env`—sengaja tidak disertakan untuk isolasi penuh dan validitas penelitian.)*
 
 ---
@@ -20,7 +20,7 @@ Repositori ini berisi **benchmark evaluasi, korpus terbekukan (*frozen corpus*),
 
 | Dokumen / Fitur | Kegunaan | Lokasi |
 | :--- | :--- | :--- |
-| **Brief Eksekutif Dospem (Satset)** | Ringkasan hasil inti Fase 1–7B, tabel statistik, & kesiapan bimbingan | [`research/results/DOSPEM_BRIEF_SATSET.md`](./research/results/DOSPEM_BRIEF_SATSET.md) |
+| **Ringkasan Eksekutif untuk Dosen (v3.0)** | Ringkasan arah penelitian baru (Dataset 16K, 4-Backbone, Sub-Genre, & `S3-Local`) | [`research/results/RINGKASAN_PENELITIAN_DOSEN.md`](./research/results/RINGKASAN_PENELITIAN_DOSEN.md) |
 | **Frontend UI/UX Interaktif** | Eksplorasi 6 fase, simulator `ACV-RAG`, Tab v3.0 (`16K` & `4-Backbone`), & galeri 11 grafik | [`research/ui/index.html`](./research/ui/index.html) |
 | **Protokol Evaluasi Manusia (v3.0)** | Rubrik `Task A` (420 klaim 4-kelas), `Task B` (24 pasang blind), & `Task C` (48 sub-genre) | [`research/HUMAN_EVALUATION_RUBRIC.md`](./research/HUMAN_EVALUATION_RUBRIC.md) |
 | **Dataset Latih `NusantaraClaim-16K`** | Split 100% *Topic-Disjoint* (`train 12K / val 2K / test 2K`, 4-kelas granular) | [`research/dataset_16k/dataset_card_stats.json`](./research/dataset_16k/dataset_card_stats.json) |
@@ -131,7 +131,7 @@ Lalu buka **`http://127.0.0.1:8765/ui/index.html`** di Google Chrome.
 │   ├── logs.md                             # Log keputusan ilmiah & kronologi riset (Entry #01–#07)
 │   ├── ui/index.html                       # Frontend UI/UX eksplorer alur kerja riset v3.0 (offline-ready)
 │   └── results/
-│       ├── DOSPEM_BRIEF_SATSET.md          # Brief eksekutif presentasi ke Dosen Pembimbing (v3.0)
+│       ├── RINGKASAN_PENELITIAN_DOSEN.md     # Ringkasan eksekutif arah riset v3.0 untuk Dosen Pembimbing
 │       ├── HUMAN_EVAL_PROTOCOL_GUIDE.md    # Panduan protokol Human Eval Kampus
 │       ├── human_eval_taskA_*.csv          # Task A (240 & 420 klaim 4-kelas, tanpa key publik!)
 │       ├── human_eval_blind_sheet.csv      # Task B (24 pasang blind A/B, tanpa key publik!)

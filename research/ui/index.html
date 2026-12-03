@@ -248,7 +248,7 @@
         </div>
         <div style="display:flex; flex-direction:column; align-items:flex-end; gap:8px;">
           <div class="btn-group">
-            <button id="modeDospem" class="btn sm soft active">Mode Dospem (Satset 2 Menit)</button>
+            <button id="modeDospem" class="btn sm soft active">Mode Ringkas Dosen (2 Menit)</button>
             <button id="modeTeknis" class="btn sm soft">Mode Teknis (Statistik)</button>
             <button id="themeToggle" class="btn sm">Tema Gelap</button>
           </div>
@@ -288,7 +288,7 @@
       <button class="btn" data-tab="lab">3. Lab Eksperimen &amp; Statistik</button>
       <button class="btn" data-tab="audit">4. Audit Masalah Nyata (MAST &amp; Injeksi)</button>
       <button class="btn" data-tab="figures">5. Galeri 11 Grafik 300 DPI</button>
-      <button class="btn" data-tab="dospem">6. Paket Dospem &amp; Tanya-Jawab</button>
+      <button class="btn" data-tab="dospem">6. Paket Dosen &amp; Tanya-Jawab</button>
     </nav>
 
     <!-- TAB 1 -->
@@ -433,21 +433,21 @@
         <div class="card" style="display:flex; flex-direction:column; gap:12px;">
           <h3>Paket Cloud Siap Pakai (Klik untuk Membuka)</h3>
           <div class="subcard" style="font-size:12.5px; display:flex; flex-direction:column; gap:8px;">
-            <div>&bull; <a class="ext-link" href="https://docs.google.com/document/d/1GaZ-mWKLIPYDvm45tlH8tjo2SvoozSBhLAc5MwnOnzU/edit" target="_blank" rel="noopener">Google Docs: Brief Eksekutif Dospem (Satset + 8 Grafik)</a></div>
+            <div>&bull; <a class="ext-link" href="https://docs.google.com/document/d/1GaZ-mWKLIPYDvm45tlH8tjo2SvoozSBhLAc5MwnOnzU/edit" target="_blank" rel="noopener">Google Docs: Ringkasan Eksekutif Dosen (Arsip v2.0 — versi terbaru di RINGKASAN_PENELITIAN_DOSEN.md)</a></div>
             <div>&bull; <a class="ext-link" href="https://docs.google.com/document/d/10jZC3or-RVQfEstOdIplQKMX6GMtolVZ-GTNaMkLqCg/edit" target="_blank" rel="noopener">Google Docs: Panduan Protokol Evaluasi Manusia</a></div>
-            <div>&bull; <a class="ext-link" href="https://docs.google.com/spreadsheets/d/1DbgpWXGDYIOtVdVO8Fnziar7mkIUWNIwC9433bxcJXw/edit" target="_blank" rel="noopener">Google Sheets: Task A (240 Klaim) &amp; Task B (24 Pasang Blind)</a></div>
-            <div class="muted">Plus skrip Apps Script siap salin di <span class="mono">research/results/generate_google_forms.gs</span> untuk membuat Google Form 1-klik.</div>
+            <div>&bull; <a class="ext-link" href="https://docs.google.com/spreadsheets/d/1DbgpWXGDYIOtVdVO8Fnziar7mkIUWNIwC9433bxcJXw/edit" target="_blank" rel="noopener">Google Sheets: Task A &amp; Task B</a></div>
+            <div class="muted">File lokal paket v3.0: <span class="mono">RINGKASAN_PENELITIAN_DOSEN.md</span>, <span class="mono">human_eval_taskA_gold_test.csv</span> (420), <span class="mono">human_eval_blind_sheet.csv</span> (24), &amp; <span class="mono">human_eval_taskC_subgenre.csv</span> (48).</div>
           </div>
           <div class="subcard" style="font-size:12.5px;">
-            <div style="font-weight:700; color:var(--primary); margin-bottom:4px;">Skema Peran Evaluasi Manusia</div>
-            <div><strong>Task A (240 Klaim):</strong> Rater menilai klaim vs konteks (<span class="mono">SUPPORTED / UNSUPPORTED / CONTRADICTED / CULTURAL_OVERGEN</span>). Target kesepakatan: <strong>Cohen's &kappa; &ge; 0.70</strong>.</div>
-            <div style="margin-top:6px;"><strong>Task B (24 Pasang Blind A/B):</strong> Rater &amp; Dospem (Adjudicator) menilai Likerts 1–5 + vonis <span class="mono">APPROVE / REVISE / REJECT</span>.</div>
+            <div style="font-weight:700; color:var(--primary); margin-bottom:4px;">Skema Peran Evaluasi Manusia (3-Task)</div>
+            <div><strong>Task A (420 Klaim):</strong> Validasi label 4-kelas (<span class="mono">SUPPORTED / UNSUPPORTED / CONTRADICTED / CULTURAL_OVERGEN</span>). Target kesepakatan: <strong>Cohen's &kappa; &ge; 0.70</strong>.</div>
+            <div style="margin-top:6px;"><strong>Task B (24 Pasang Blind A/B) &amp; Task C (48 Sub-Genre):</strong> Rater &amp; Dosen (Adjudicator) menilai Likerts 1–5 + vonis <span class="mono">APPROVE / REVISE / REJECT</span> serta kemurnian tema primer vs sub-tema.</div>
           </div>
         </div>
       </div>
 
       <div class="card">
-        <h3 style="margin-bottom:10px;">Simulasi Pertanyaan Kritis Dospem (Klik Pertanyaan)</h3>
+        <h3 style="margin-bottom:10px;">Simulasi Pertanyaan Kritis Dosen (Klik Pertanyaan)</h3>
         <div id="qaList" style="display:flex; flex-direction:column; gap:8px;"></div>
       </div>
     </section>
@@ -471,8 +471,8 @@
         { id: "f1", num: "Fase 1", name: "NusantaraFact-250 & Korpus", status: "Selesai", badge: "100% Gate Korpus", problem: "Wikipedia live berubah terus; benchmark Inggris tidak menangkap konteks budaya/kuliner Nusantara.", process: "Menyusun 250 topik terstratifikasi + korpus beku Wikipedia ID.", output: "research/benchmark_250.json + frozen_corpus_250.jsonl (100% in-domain >= 2 sumber).", dospemPoint: "Benchmark terstratifikasi termasuk Counterfactual & Out-of-Context." },
         { id: "f2", num: "Fase 2", name: "Arsitektur ACV-RAG", status: "Selesai", badge: "Algoritma Novelty", problem: "Reviewer prosa gagal menangkap entity swap & merusak paragraf bersih (31-32.5% regresi).", process: "Dekomposisi klaim atomik + checker lintas-model asimetris + bedah paragraf selektif + Footer URL Guard.", output: "src/evaluation/surgical_verifier.py + retrieval_baselines.py.", dospemPoint: "Kontribusi inti: Atomic Cross-Model Verification & Zero-Regression Patching." },
         { id: "f3", num: "Fase 3", name: "Pilot N=12 Quality Gate", status: "Selesai", badge: "Perbaikan Bug Dini", problem: "Menjalankan 1.000+ API call langsung berisiko biaya terbuang bila skema meleset.", process: "Uji coba N=12 topik awal dan audit log sebelum skala penuh.", output: "Terbukti 3 perbaikan dini sebelum eksekusi Fase 4.", dospemPoint: "Disiplin rekayasa eksperimen sebelum scale-up." },
-        { id: "f4", num: "Fase 4–7", name: "Eksperimen & Trainable 16K", status: "Selesai", badge: "4-Backbone + 3-Judge", problem: "Butuh ablasi 7-arm, triangulasi 3-judge, dataset latih 16K, uji IndoNLI, serta audit sub-genre.", process: "Tier 1 (1.000), 7-Arm (560), 3x3 (360), Sub-Genre Audit (228), NusantaraClaim-16K, 4 backbone RTX 4070, & S3-Surgical-Local (N=36).", output: "11 grafik 300 DPI + mDeBERTa-v3 Test F1 0.8070 + S3-Local Faithfulness 0.9444.", dospemPoint: "Pivot v3.0 Dospem (Dataset 16K + Model Lokal + Sub-Genre) tuntas 100%." },
-        { id: "f5", num: "Fase 8", name: "Human Eval 3-Task & IMRaD", status: "Aktif", badge: "Menunggu Rater", problem: "LLM judge & audit sub-genre perlu validasi pakar manusia agar sah secara akademik.", process: "Task A (420 klaim), Task B (24 pasang blind), & Task C (48 sub-genre) siap di Google Docs/Sheets + Rubric v3.0.", output: "Target Cohen's kappa >= 0.70, lalu finalisasi naskah.", dospemPoint: "0% data manusia difabrikasi; siap dikerjakan rater & diadjudikasi Dospem." }
+        { id: "f4", num: "Fase 4–7", name: "Eksperimen & Trainable 16K", status: "Selesai", badge: "4-Backbone + 3-Judge", problem: "Butuh ablasi 7-arm, triangulasi 3-judge, dataset latih 16K, uji IndoNLI, serta audit sub-genre.", process: "Tier 1 (1.000), 7-Arm (560), 3x3 (360), Sub-Genre Audit (228), NusantaraClaim-16K, 4 backbone RTX 4070, & S3-Surgical-Local (N=36).", output: "11 grafik 300 DPI + mDeBERTa-v3 Test F1 0.8070 + S3-Local Faithfulness 0.9444.", dospemPoint: "Pivot v3.0 arahan Dosen (Dataset 16K + Model Lokal + Sub-Genre) tuntas 100%." },
+        { id: "f5", num: "Fase 8", name: "Human Eval 3-Task & IMRaD", status: "Aktif", badge: "Menunggu Rater", problem: "LLM judge & audit sub-genre perlu validasi pakar manusia agar sah secara akademik.", process: "Task A (420 klaim), Task B (24 pasang blind), & Task C (48 sub-genre) siap dengan Rubric v3.0.", output: "Target Cohen's kappa >= 0.70, lalu finalisasi naskah.", dospemPoint: "0% data manusia difabrikasi; siap dikerjakan rater & diadjudikasi Dosen." }
       ],
       strata: [
         { label: "Head (Populer)", count: 100, pct: 40, color: "var(--chart-1)", desc: "Topik populer (Gunung Bromo, Kawah Ijen)" },
@@ -645,7 +645,7 @@
       el("modeDospem").classList.toggle("active", state.audience === "dospem");
       el("modeTeknis").classList.toggle("active", state.audience === "teknis");
       el("audienceBanner").innerHTML = state.audience === "dospem"
-        ? "<strong>Ringkasan 2 Menit untuk Dospem (v3.0):</strong> (1) Membongkar <em>50% multi-revisi, 6/6 gate bypass, &amp; 43.42% tumpang-tindih sub-genre</em>; (2) Membangun dataset latih <strong>NusantaraClaim-16K</strong> (0 topic leak) + fine-tuning 4 backbone lokal (RTX 4070); (3) <strong>S3-Surgical-Local ($0 Checker API)</strong> mencetak <strong>0.9444 Faithfulness</strong> (<span class='mono'>p=0.000284</span> vs API)."
+        ? "<strong>Ringkasan 2 Menit untuk Dosen (v3.0):</strong> (1) Membongkar <em>50% multi-revisi, 6/6 gate bypass, &amp; 43.42% tumpang-tindih sub-genre</em>; (2) Membangun dataset latih <strong>NusantaraClaim-16K</strong> (0 topic leak) + fine-tuning 4 backbone lokal (RTX 4070); (3) <strong>S3-Surgical-Local ($0 Checker API)</strong> mencetak <strong>0.9444 Faithfulness</strong> (<span class='mono'>p=0.000284</span> vs API)."
         : "<strong>Detail Teknis Penelitian v3.0:</strong> Tier 1 <span class='mono'>N=1.000</span> (&chi;&sup2;=88.18) &bull; 7-Arm <span class='mono'>N=560</span> (&chi;&sup2;=226.91) &bull; Sub-Genre <span class='mono'>228 art / 1.211 para</span> &bull; Dataset <span class='mono'>16.000</span> (<span class='mono'>mDeBERTa-v3</span> 4c-F1 <span class='mono'>0.8070</span>, Stress <span class='mono'>0.8934</span>) &bull; End-to-End Held-Out <span class='mono'>N=36</span> (<span class='mono'>gpt-6-luna 0.9444</span>, <span class='mono'>NLI 0.6065</span>).";
     }
 
